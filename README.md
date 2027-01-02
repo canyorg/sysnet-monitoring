@@ -16,6 +16,7 @@
 - [Install](#install)
 - [The first five minutes](#the-first-five-minutes)
 - [The panel](#the-panel)
+- [The menu: find everything](#the-menu-find-everything)
 - [Which window answers my question?](#which-window-answers-my-question)
 - **Network**
   - [Connections: who talks to whom](#connections-who-talks-to-whom)
@@ -70,7 +71,7 @@
 
 | Area | What you get |
 |---|---|
-| **Network** | Every connection with program, website, country and risk from 1 to 10 · history of 90 days · search for beaconing · latency and loss of each connection · open ports · VPN light, DNS leak test and kill switch · speed test with report · settings that speed up the internet · who got how much data · block addresses, websites and whole programs |
+| **Network** | Every connection with program, website, country and risk from 1 to 10 · history of 90 days · search for beaconing · latency and loss of each connection · open ports, which program uses them, and closing them · VPN light, DNS leak test and kill switch · speed test with report · settings that speed up the internet · who got how much data · block addresses, websites and whole programs |
 | **Security** | Score out of 100 with fixes · what starts by itself, with MITRE ATT&CK numbers · who used camera and microphone · USB history with a warning about fake keyboards · wrong passwords and SSH logins · new programs · devices in your home network · **alarms for signs of a break-in**: remote-controlled shells, commands of intruders, control servers, port 4444 and the like · which program opened your password files · event log with explanations · installs updates · **virus protection**: every download is examined in a closed folder first, ClamAV or Defender, VirusTotal with your key, quarantine, trap for ransomware · a **sandbox** when you want it: a downloaded program is run in isolation, and you read what it did · your own alarm rules · hardening with a way back · **backup** when you want it: bootable image of the whole system, all files or chosen folders, to a USB disk, a server or Google Drive, encrypted · **go back in time**: the system of yesterday, last week or last month with one click |
 | **System** | Processes with disk use · live charts that name what holds the computer back · who is using a file · temperature, CPU, memory and fan as charts for 24 hours up to a year, with the programs behind every point · processor limit, also automatic · battery protection · health of the disks · what slows the start down |
 | **Overview** | Weekly summary on one page · optional AI analyst with your own key that grades the system every hour and looks for attacks in the logs |
@@ -97,11 +98,11 @@ bash install.sh
 
 1. **Open it once with the VPN off.** SysNet then knows your own provider and can recognise a DNS leak later.
 2. **Say yes to the full view** (Linux). It takes your password once, and after that every connection has a name.
-3. **Open Menu → Security** and fix what is red.
+3. **Open Menu → Security score** and fix what is red.
 4. **Turn the VPN on** and see whether the light turns green.
 5. **Let it run.** Charts, history and the list of known programs fill up by themselves. The first look of the security watch only learns.
 6. **Install the virus scanner** (Linux): Menu → **Virus protection** → **Install ClamAV**. Whoever wants VirusTotal as well enters a free key under **Settings** there.
-7. **Make a backup plan**: Menu → **Backup** → **New plan**. Nothing is backed up until you do.
+7. **Make a backup plan**: Menu → **Back up files** → **New plan**. Nothing is backed up until you do.
 
 ## The panel
 
@@ -112,7 +113,7 @@ bash install.sh
 | 1 | Your public IP address, as websites see it | Copies it |
 | 2 | ↻ New IP | Runs your shell alias `newip`, otherwise the command of NordVPN or Mullvad. Another command: **Settings** → **Command for a new IP** |
 | 3 | Robot | Opens the AI window |
-| 4 | **Menu** | Every function. A right-click anywhere on the panel does the same. |
+| 4 | **Menu** | Opens [all features](#the-menu-find-everything) on one page, with a search. A right-click anywhere on the panel shows the same as a small menu. |
 | 5 | VPN light: green on, red off, with a ring when the kill switch is on | |
 | 6 | Small arrow | Shows or hides the details |
 | 7 | Last speed test | Starts one (about 17 seconds), a second click stops it |
@@ -124,52 +125,62 @@ bash install.sh
 
 The other rows: **Place** and **ISP** are what websites see; with a VPN that is the VPN's network. **DNS** is the server your system is set to use, **Test** says who really answers. **Data** is what you used today and this month.
 
-Drag the panel to move it. Before you share your screen: Menu → **Hide IP**. Language, notifications and start at login are in the menu too.
+Drag the panel to move it. Before you share your screen: Menu → **Hide my IP**. Language, notifications and start at login are in the menu too.
+
+## The menu: find everything
+
+![All features on one page](assets/features.png)
+
+Click **Menu** on the panel. Everything SysNet can do stands on one page, by subject, each with a sentence about what it does. **One click opens it at the right place.** At the top is what people look for most: open ports, the system image, going back in time, virus protection, the security score and the processes.
+
+**Type what you are looking for.** The search also knows other words: "iso" finds the system image, "webcam" the camera, "hash" the settings of VirusTotal. Enter opens the first one. Switches such as the kill switch can be turned on and off right there, and the settings are at the bottom of the same page.
+
+![The search](assets/search.png)
 
 ## Which window answers my question?
 
 | You want to know … | Open |
 |---|---|
 | Is my VPN on, is there a DNS leak? | The panel: VPN light and **Test** |
-| Which program talks to whom right now? | **Connections** → **Now** |
-| What happened yesterday at 3 a.m.? | **Connections** → **History** |
-| Does malware call home regularly? | **Connections** → **Regular (beaconing)** |
-| Did something settle into the autostart? | **Security watch** |
-| Who used my camera or microphone? | **Security watch** → **Camera and microphone** |
-| Was there a strange USB device? | **Security watch** → **USB** |
-| Is somebody guessing my password? | **Security watch** → **Logins** |
-| Has somebody broken in? | **Alarms and logs** → **Alarms** |
-| Which program reads my saved passwords? | **Alarms and logs** → **Access** |
-| What do the logs of the system say, and what does it mean? | **Alarms and logs** → **Event log** |
-| Are security updates missing? | **Security** → **Updates** |
-| Is the file I downloaded clean? | **Virus protection** → **Files** |
+| Which program talks to whom right now? | **Connections now** |
+| What happened yesterday at 3 a.m.? | **Connection history** |
+| Does malware call home regularly? | **Regular connections** |
+| Did something settle into the autostart? | **What starts by itself** |
+| Who used my camera or microphone? | **Camera and microphone** |
+| Was there a strange USB device? | **USB devices** |
+| Is somebody guessing my password? | **Logins** |
+| Has somebody broken in? | **Alarms** |
+| Which program reads my saved passwords? | **Access to secrets** |
+| What do the logs of the system say, and what does it mean? | **Event log** |
+| Are security updates missing? | **Updates** |
+| Is the file I downloaded clean? | **Virus protection** |
 | What does this program do when it runs? | **Virus protection** → **Run in the sandbox** |
-| Is there malware on my computer? | **Virus protection** → **Scan** |
-| Tell me when this or that happens | **Alarms and logs** → **My rules** |
-| Which doors could I still close? | **Security** → **Hardening** |
-| How do I get my files back after a disaster? | **Backup** |
-| An update broke the system, how do I get back to yesterday? | **Backup** → **Go back in time** |
-| How well am I protected? | **Security** |
+| Is there malware on my computer? | **Scan for viruses** |
+| Tell me when this or that happens | **My rules** |
+| Which doors could I still close? | **Hardening** |
+| How do I get my files back after a disaster? | **Get files back** |
+| An update broke the system, how do I get back to yesterday? | **Go back in time** |
+| How well am I protected? | **Security score** |
 | Who is in my home network? | The **LAN** row |
 | What used up my data? | **Traffic report** |
 | Why is the internet slow? | **Connection report** and **Speed report** |
 | How do I make the internet faster? | **Speed up the internet** |
-| Why is the computer slow right now? | **System and processes** → **Live** |
-| Which program uses the disk? | **System and processes** → **Live**, or the columns **Read** and **Write** |
-| Which programs can others in the network reach? | **Connections** → **Open ports** |
-| Why can I not delete this file or remove the USB stick? | **System and processes** → **File search** |
-| What made it hot at 3 p.m.? | **System and processes** → **Temperature**, then click the point |
-| How do I make it cooler and quieter? | **System and processes** → **Power** |
-| Is my disk failing or filling up? | **System and processes** → **Disks** |
-| Why does the computer start slowly? | **System and processes** → **Start-up** |
+| Why is the computer slow right now? | **Live view** |
+| Which program uses the disk? | **Live view**, or the columns **Read** and **Write** |
+| Which programs can others in the network reach? | **Open ports** |
+| Why can I not delete this file or remove the USB stick? | **Who uses this file?** |
+| What made it hot at 3 p.m.? | **Temperature**, then click the point |
+| How do I make it cooler and quieter? | **Power and battery** |
+| Is my disk failing or filling up? | **Disks** |
+| Why does the computer start slowly? | **Start-up** |
 | What happened this week? | **Weekly summary** |
 | What does all this mean for me? | The robot: **Connect an AI** |
 
 **The computer feels strange, what now?**
 
-1. **Alarms and logs** → **Alarms**: is something red there? Every alarm says what it could be besides an attack.
-2. **Security watch** → **Starts by itself**: is something new or unusual there?
-3. **Connections** → **Now**: red rows are at the top. Double-click what you do not know.
+1. **Alarms**: is something red there? Every alarm says what it could be besides an attack.
+2. **What starts by itself**: is something new or unusual there?
+3. **Connections now**: red rows are at the top. Double-click what you do not know.
 4. **Regular (beaconing)**: "Suspicious" together with "belongs to no installed package" is the strongest sign.
 5. Right-click → **Block program**. That stops it at once and deletes nothing (Linux).
 6. Unsure? Let the AI look, or save the history as JSON and show it to somebody who knows.
@@ -186,7 +197,7 @@ Drag the panel to move it. Before you share your screen: Menu → **Hide IP**. L
 
 **What is it for?** To see who gets your data, to find a program you do not know, and to check that everything really goes through the VPN.
 
-**How to use it.** Click the ↓ or ↑ row, or Menu → **Connections**. **Double-click** a row for "What is this?": file, package, service, user and the command to check it yourself. **Right-click** to block it.
+**How to use it.** Click the ↓ or ↑ row, or Menu → **Connections now**. **Double-click** a row for "What is this?": file, package, service, user and the command to check it yourself. **Right-click** to block it.
 
 !["What is this?" window](assets/details.png)
 
@@ -234,11 +245,24 @@ Mail, chat, push messages and updates are regular too, so a rhythm alone proves 
 
 ![Open ports](assets/ports.png)
 
-**What is it?** A list of the programs that wait for others to connect, and who can reach them: the network or only this computer.
+**What is it?** A list of the programs that wait for others to connect, which port each of them uses, and who can reach them: the network or only this computer.
 
-**What is it for?** Every port open to the network is a door for attackers. Here you see doors that you do not need.
+**What is it for?** Every port open to the network is a door for attackers. Here you see the doors that you do not need, and close them.
 
-**How to use it.** **Connections** → **Open ports**. Green means only this computer, yellow means the network, red means a service that often needs no password, such as Redis or MongoDB. Double-click a row to see which program it is. Your firewall can still close a port to the outside; SysNet shows what the programs offer.
+**How to use it.** Menu → **Open ports**. Green means only this computer, yellow means the network, red means a service that often needs no password, such as Redis or MongoDB, and blue means closed by you. Choose a row: below the table you see the program, its process number, its file and its service.
+
+| Button | What it does |
+|---|---|
+| **Close port** | Nobody else reaches the port any more, and connections from outside end at once. The program keeps running, and this computer itself can still use the port. It stays closed after a restart. |
+| **Open port again** | Takes that back. Closed ports stay in the list even when no program uses them, so you find them again. |
+| **End program** | Ends the program that holds the port. Services of the system often start again by themselves; SysNet tells you so, and then closing the port is the surer way. |
+| **What is this?** | File, package, maker and what the program is |
+
+- **Linux:** an own table in the firewall (nftables), which also stands in front of ports that Docker or Podman hand out. It needs your password. For others the port looks as if nothing were there.
+- **Windows:** a rule in the Windows Firewall. Windows asks for the administrator. While the Windows Firewall is switched off it has no effect; SysNet tells you before. Open your ports again before you delete SysNet, otherwise the rules stay.
+- **Port 22 (SSH) and remote desktop:** SysNet warns you first, because whoever works on the computer from afar locks himself out.
+- The port through which your computer gets its address (DHCP) cannot be closed.
+- A firewall of your system may already close a port to the outside. SysNet shows what the programs offer and what you closed with SysNet, not the rules of other firewalls.
 
 ## Risk score
 
@@ -284,7 +308,7 @@ Mail, chat, push messages and updates are regular too, so a rhythm alone proves 
 
 **What is it for?** Whoever answers sees every website you look up. If your own provider answers although the VPN is on, that is a **DNS leak**.
 
-**How to use it.** Both run by themselves. Menu → **Run DNS test** starts it now.
+**How to use it.** Both run by themselves. Menu → **DNS test** starts it now.
 
 | Result | Meaning |
 |---|---|
@@ -393,7 +417,7 @@ The settings stay after a restart. On Windows there are two: Wi-Fi power saving 
 
 **What is it for?** To see what is missing and to fix it.
 
-**How to use it.** Menu → **Security**. Select a row to read why it matters and what to do. Some things SysNet does itself with **Fix now**. It counts only what it can read, and a high score is no guarantee.
+**How to use it.** Menu → **Security score**. Select a row to read why it matters and what to do. Some things SysNet does itself with **Fix now**. It counts only what it can read, and a high score is no guarantee.
 
 ## Kill switch
 
@@ -411,7 +435,7 @@ The settings stay after a restart. On Windows there are two: Wi-Fi power saving 
 
 **What is it for?** To notice when something new goes online.
 
-**How to use it.** SysNet learns for one day and then tells you about each new one. The list is under **Security** → **Programs**. "No package" can be something you downloaded yourself; if you do not know it, look closer.
+**How to use it.** SysNet learns for one day and then tells you about each new one. The list is under **Programs online**. "No package" can be something you downloaded yourself; if you do not know it, look closer.
 
 ## Home network
 
@@ -425,7 +449,7 @@ The settings stay after a restart. On Windows there are two: Wi-Fi power saving 
 
 ## Security watch: autostarts, camera, USB, logins
 
-Menu → **Security watch**. Four lists that write down what attackers leave behind. **The first look only learns, after that new things are reported.** Each list has its own switch for notifications.
+Menu → **What starts by itself**, **Camera and microphone**, **USB devices** or **Logins**. Four lists that write down what attackers leave behind. **The first look only learns, after that new things are reported.** Each list has its own switch for notifications.
 
 ### Starts by itself
 
@@ -476,7 +500,7 @@ What belongs to an installed package causes no notification, unless the file was
 1. It moves into a closed folder as soon as it is complete. Nobody can start it there.
 2. SysNet examines it in a separate process, on Linux with bubblewrap even in a room without network and without your files. It looks for a false ending (`invoice.pdf.exe`), packed code, macros, commands of attackers, programs inside archives and much more.
 3. The virus scanner and the list of known malware have their say.
-4. VirusTotal is asked with the fingerprint of the file. If nobody knows it there and you allow it, programs, scripts and archives up to 100 MB are uploaded, and VirusTotal runs them in its own sandboxes.
+4. VirusTotal is asked with the fingerprint of the file. If nobody knows it there and you allow it, programs, scripts and archives of programs up to 100 MB are uploaded, and VirusTotal runs them in its own sandboxes. Documents need a permission of their own, and with **Send only the hash** nothing is ever uploaded.
 5. If you have switched it on, the program is run and watched in the [sandbox](#sandbox-what-does-a-program-do-when-it-runs) of this computer.
 6. **Clean:** it returns to your downloads under its old name, and you get a message. **Suspicious:** it waits for your decision. **Malware:** quarantine.
 
@@ -498,7 +522,16 @@ What belongs to an installed package causes no notification, unless the file was
 
 - You need a free account at [virustotal.com](https://www.virustotal.com/gui/my-apikey). The free key is for private use and allows 4 questions a minute and 500 a day; SysNet keeps to that.
 - The key lies in the keyring of your desktop, or in a file that only you can read.
-- **What you upload can be seen by others:** VirusTotal shares files with its partners. Under **Settings** there are three switches of their own: ask with the fingerprint, upload programs, upload documents. Documents are off until you switch them on. The name of the file is never sent along.
+- **First only the fingerprint is sent**, a number worked out from the file (the SHA-256 hash). Nobody can turn it back into the file. Most known programs are answered with that alone.
+- **What you upload can be seen by others:** VirusTotal shares files with its partners. The name of the file is never sent along. Four switches under Menu → **VirusTotal** decide:
+
+| Switch | At first | What it does |
+|---|---|---|
+| **Ask VirusTotal about new files** | on, once you enter a key | Sends the hash |
+| **Send only the hash, never the file** | off | While it is on, no file is uploaded, not even a suspicious one. The two switches below then do nothing. |
+| **Upload unknown programs, scripts and archives** | on | Files that nobody knows there. An archive only if it holds programs and no documents. |
+| **Upload documents and other archives as well** | off | Documents, pictures, archives with them or that cannot be looked into. Without it not even a suspicious document leaves the computer. |
+
 - Without a key, **Open at VirusTotal** shows the page of the file in the browser.
 
 </details>
@@ -521,7 +554,7 @@ What belongs to an installed package causes no notification, unless the file was
 
 **What is it for?** Virus scanners recognise files that they know. The sandbox looks at what a program **does**: does it open a reverse shell, does it create other files, does it go for your passwords?
 
-**How do I use it?** It is off at first. Menu → **Virus protection** → **Settings** → **Run downloaded programs in the sandbox first**. If `bubblewrap` or `strace` is missing, SysNet installs it with one button. From then on every downloaded program is watched for up to 45 seconds before you get it. To try a single file, choose it on the tab **Files** and press **Run in the sandbox**.
+**How do I use it?** It is off at first. Menu → **Sandbox** → **Run downloaded programs in the sandbox first**. If `bubblewrap` or `strace` is missing, SysNet installs it with one button. From then on every downloaded program is watched for up to 45 seconds before you get it. To try a single file, choose it on the tab **Files** and press **Run in the sandbox**.
 
 | What the program sees there | What it really is |
 |---|---|
@@ -563,7 +596,7 @@ If something looks wrong, the file stays in the closed folder and you decide. Fi
 
 **What is it for?** To hear about a break-in while it happens, and not weeks later.
 
-**How to use it.** It runs by itself. Menu → **Alarms and logs**. A red or yellow dot on the menu button means that there is something new. Select a row to read what it means, what it could be besides an attack, and which program started it. **I know this** silences the same thing for the future. **Block address** cuts the connection (Linux).
+**How to use it.** It runs by itself. Menu → **Alarms**. A red or yellow dot on the menu button means that there is something new. Select a row to read what it means, what it could be besides an attack, and which program started it. **I know this** silences the same thing for the future. **Block address** cuts the connection (Linux).
 
 | It warns about | Examples |
 |---|---|
@@ -596,7 +629,7 @@ If something looks wrong, the file stays in the closed folder and you decide. Fi
 
 **What is it for?** "Why does this program read my browser passwords?"
 
-**How to use it.** **Alarms and logs** → **Access**. What is unusual is at the top. SysNet watches browser passwords and logins, SSH and GPG keys, password safes, access to cloud and Git, crypto wallets and `/etc/shadow`. It sees that a file was opened, never what is in it. Linux with the full view; Windows does not tell ordinary users who opens a file.
+**How to use it.** **Access to secrets**. What is unusual is at the top. SysNet watches browser passwords and logins, SSH and GPG keys, password safes, access to cloud and Git, crypto wallets and `/etc/shadow`. It sees that a file was opened, never what is in it. Linux with the full view; Windows does not tell ordinary users who opens a file.
 
 ## Event log
 
@@ -606,7 +639,7 @@ If something looks wrong, the file stays in the closed folder and you decide. Fi
 
 **What is it for?** To find out why something does not work, and to see wrong passwords, new users, new services, deleted logs or finds of Microsoft Defender.
 
-**How to use it.** **Alarms and logs** → **Event log**. Choose security, errors, warnings or everything, and the period. About 30 kinds of entries are explained in plain words; yellow ones can be the trace of an attack. **Save as file** writes a CSV. On Windows the log "Security" needs an administrator. On the left you choose a part of the log, like in the Event Viewer: security, kernel, services, updates, network, remote access and more. **Alarm when this happens…** makes a rule out of the selected entry.
+**How to use it.** **Event log**. Choose security, errors, warnings or everything, and the period. About 30 kinds of entries are explained in plain words; yellow ones can be the trace of an attack. **Save as file** writes a CSV. On Windows the log "Security" needs an administrator. On the left you choose a part of the log, like in the Event Viewer: security, kernel, services, updates, network, remote access and more. **Alarm when this happens…** makes a rule out of the selected entry.
 
 ## My own alarm rules
 
@@ -616,7 +649,7 @@ If something looks wrong, the file stays in the closed folder and you decide. Fi
 
 **What is it for?** To hear about what matters to you, and not only about what SysNet knows.
 
-**How to use it.** **Alarms and logs** → **My rules** → **New rule…** or **Ready-made ones…**. Choose the event, say what it should contain, and how serious it is. `*` stands for anything, `|` for "or".
+**How to use it.** **My rules** → **New rule…** or **Ready-made ones…**. Choose the event, say what it should contain, and how serious it is. `*` stands for anything, `|` for "or".
 
 | Event | Example |
 |---|---|
@@ -639,7 +672,7 @@ If something looks wrong, the file stays in the closed folder and you decide. Fi
 
 **What is it for?** Most attacks use holes that an update has already closed.
 
-**How to use it.** **Security** → **Updates**. SysNet looks once a day and speaks up when security updates wait. **Install all** or **Security only** (Fedora) asks for your password and runs `dnf` or `apt`; it continues even if you close SysNet. On Windows it installs programs with `winget`; for Windows itself it opens Windows Update. Nothing is installed without your click. A new SysNet is only announced, with a link to the download page.
+**How to use it.** **Updates**. SysNet looks once a day and speaks up when security updates wait. **Install all** or **Security only** (Fedora) asks for your password and runs `dnf` or `apt`; it continues even if you close SysNet. On Windows it installs programs with `winget`; for Windows itself it opens Windows Update. Nothing is installed without your click. A new SysNet is only announced, with a link to the download page.
 
 ## Hardening
 
@@ -649,7 +682,7 @@ If something looks wrong, the file stays in the closed folder and you decide. Fi
 
 **What is it for?** To make an attack harder before there is one.
 
-**How to use it.** **Security** → **Hardening**. Every item says what it is good for and what could stop working. Tick it and press **Apply**. Unticking brings back what was there before. What needs a decision from you, such as SSH without passwords, comes as a command to copy.
+**How to use it.** **Hardening**. Every item says what it is good for and what could stop working. Tick it and press **Apply**. Unticking brings back what was there before. What needs a decision from you, such as SSH without passwords, comes as a command to copy.
 
 - **Linux:** secrets of the kernel, eBPF, reading the memory of other programs, tricks with links, redirected traffic, rights of your home folder and keys, SSH, automatic updates, unneeded services, flaws of the processor, automatic login, DNS, USBGuard.
 - **Windows:** User Account Control, SMB 1, Remote Desktop, autorun, LLMNR, protection of stored passwords, memory integrity, PowerShell log, firewall, SmartScreen, file endings. Windows asks before every change for the whole computer.
@@ -662,7 +695,7 @@ If something looks wrong, the file stays in the closed folder and you decide. Fi
 
 **What is it for?** Against a dead disk, a stolen laptop, ransomware and your own slip of the finger.
 
-**How to use it.** Menu → **Backup** → **New plan**. The tick in front of a plan switches it on and off.
+**How to use it.** Menu → **Back up files** → **New plan**. The tick in front of a plan switches it on and off.
 
 ![Backup plan](assets/backup-plan.png)
 
@@ -736,7 +769,7 @@ Without encryption the ISO holds everything that the system knows, password hash
 
 **What is it for?** An update, a driver or a wrong download broke something, or malware was found that settled in days ago.
 
-**How to use it.** Menu → **Backup** → **Go back in time** → **Switch on**. When you need it: choose a day, **Go back to this day**, restart. That takes as long as a restart.
+**How to use it.** Menu → **Go back in time** → **Switch on**. When you need it: choose a day, **Go back to this day**, restart. That takes as long as a restart.
 
 | | |
 |---|---|
@@ -751,7 +784,7 @@ Without encryption the ISO holds everything that the system knows, password hash
 <details><summary><b>What it cannot do</b></summary>
 
 - **It is no backup.** Everything lies on the same disk. If the disk dies or an attacker with root rights deletes it, it is gone. Keep your backups.
-- **Malware can also sit in `/home`,** for example in the autostart of your desktop. Going back does not touch it. Look into **Security watch** → **Starts by itself** afterwards, and get your files from before that day out of the backup if in doubt.
+- **Malware can also sit in `/home`,** for example in the autostart of your desktop. Going back does not touch it. Look into **What starts by itself** afterwards, and get your files from before that day out of the backup if in doubt.
 - **Needs btrfs with volumes,** which is what Fedora sets up. Systems with snapper (openSUSE) already have something like it and are left alone.
 - **How it is tested:** on GitHub a real Fedora gets a new kernel, loses the old one, is broken on purpose, goes back, and has to run as before, also by way of the start menu ([test](tests/snap_vm.py)).
 
@@ -761,7 +794,7 @@ Without encryption the ISO holds everything that the system knows, password hash
 
 # System
 
-Menu → **System and processes**, or click the **Sys** row.
+Menu → **Processes**, or click the **Sys** row.
 
 ## Processes and live view
 
@@ -912,16 +945,16 @@ Above it stands a **grade** from 0 to 100 with the reasons, an answer to the que
 
 | When | Switch |
 |---|---|
-| The VPN dropped for more than 8 seconds, and when it is back | **Settings** → **Notify when VPN drops** |
+| The VPN dropped for more than 8 seconds, and when it is back | **Settings** → **Tell me when the VPN drops** |
 | A connection to a dangerous address | **Settings** → **Warn about risky addresses** |
 | A program goes online for the first time | **Settings** → **Tell me about new programs** |
-| A new device in your home network | **Security** → **Home network** |
+| A new device in your home network | **Devices in my network** |
 | The internet is slower than usual | **Settings** → **Automatic speed test** |
 | The processor is too hot | **Settings** → **Temperature alarm** |
-| New or changed autostart, camera or microphone for the first time, new USB device, many wrong passwords, failing disk, weekly summary | **Settings** → **Watch notifications** |
-| Sign of a break-in, odd program opens password files, unusual memory use, security updates waiting | **Settings** → **Watch notifications** |
-| Malware or a suspicious file, a clean download, a finished scan, your own rules | **Settings** → **Watch notifications** |
-| A backup failed, is waiting for its disk or needs your click | **Settings** → **Notifications of the watch** |
+| New or changed autostart, camera or microphone for the first time, new USB device, many wrong passwords, failing disk, weekly summary | **Settings** → **Notifications** |
+| Sign of a break-in, odd program opens password files, unusual memory use, security updates waiting | **Settings** → **Notifications** |
+| Malware or a suspicious file, a clean download, a finished scan, your own rules | **Settings** → **Notifications** |
+| A backup failed, is waiting for its disk or needs your click | **Settings** → **Notifications** |
 | The processor is busy for 5 minutes | **Settings** → **Processor alarm** |
 | The AI found something (only if connected) | In the AI window |
 
@@ -933,7 +966,7 @@ Above it stands a **grade** from 0 to 100 with the reasons, an answer to the que
 | VPN light, DNS test, speed test | ✓ | ✓ |
 | Speeding up the internet | ✓, up to 7 settings | ✓, 2 settings |
 | Live charts, disk use, file search | ✓ | ✓, file search by path only |
-| Open ports | ✓ | ✓ |
+| Open ports, and closing them | ✓ | ✓ |
 | Latency and loss of each connection | ✓ | – |
 | Full view, blocking, kill switch, traffic report | ✓ | – |
 | Browser log | ✓ | ✓, recorded by hand |
@@ -965,7 +998,7 @@ The window runs as you. On Linux it asks for the password only when something ha
 | What | What happens then |
 |---|---|
 | Full view | The service `sysnet-view` tells your user which program owns a connection, which commands look like those of an intruder, and which program opens files with passwords. |
-| Block, kill switch | Own tables in the firewall, own lines in `/etc/hosts` |
+| Block, kill switch, closed ports | Own tables in the firewall, own lines in `/etc/hosts` |
 | Processor limit, battery protection | One number in `/sys`, set again after every start |
 | Speed up the internet | A few settings of the kernel and of NetworkManager; what was there before is written down and comes back |
 | Automatic limit | The service `sysnet-power`, without network access |

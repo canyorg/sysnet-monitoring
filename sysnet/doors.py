@@ -1,4 +1,4 @@
-"""Programs that wait for others to connect: open ports, and who can reach them. Only reads. No Qt."""
+"""Programs that wait for others to connect: open ports, who can reach them, and which ones the user has closed. No Qt."""
 from __future__ import annotations
 
 import ipaddress
@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 import psutil
 
 from . import block, conns
-from .probe import LINUX, run
+from .probe import LINUX, WIN, run
 
 NAMES = {**conns.SERVICES, 23: "Telnet", 67: "DHCP", 68: "DHCP", 111: "rpcbind", 135: "RPC", 137: "NetBIOS", 138: "NetBIOS", 139: "NetBIOS", 445: "SMB", 546: "DHCPv6",
          631: "IPP", 1716: "KDE Connect", 1900: "SSDP", 2049: "NFS", 2375: "Docker API", 3306: "MySQL", 3702: "WS-Discovery", 5353: "mDNS", 5355: "LLMNR",
@@ -29,6 +29,11 @@ class Door:
     unit: str = ""
     addresses: list[str] = field(default_factory=list)
     reach: str = SELF                    # only this computer, or also others in the network
+    shut: bool = False                   # closed to others by the user, with SysNet
+
+    @property
+    def key(self) -> str:
+        return f"{self.proto.lower()}/{self.port}"
 
     @property
     def service(self) -> str:
@@ -36,7 +41,7 @@ class Door:
 
     @property
     def naked(self) -> bool:
-        return self.reach == NETWORK and self.proto == "TCP" and self.port in NAKED
+        return self.reach == NETWORK and not self.shut and self.proto == "TCP" and self.port in NAKED
 
     @property
     def flow(self) -> conns.Flow:
@@ -115,6 +120,78 @@ def brief(d: Door) -> bool:
     return d.proto == "UDP" and d.port >= 32768
 
 
+# ------------------------------------------------- closing them to others
+
+RULES = r"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy"
+OURS = re.compile(r"SysNet-port-(tcp|udp)-([0-9]{1,5})")
+
+
+def closable(key: str) -> bool:
+    try:
+        return bool(block.parse_port(key))
+    except ValueError:
+        return False
+
+
+def closed() -> set[str]:
+    """The ports that are closed with SysNet, such as "tcp/8080\""""
+    if LINUX:
+        return set(block.read_options()["ports"])
+    out = set()
+    if WIN:
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, RULES + r"\FirewallRules") as k:
+                for i in range(winreg.QueryInfoKey(k)[1]):
+                    name, text, _ = winreg.EnumValue(k, i)
+                    if (m := OURS.fullmatch(name)) and "|Action=Block|" in str(text) and "|Active=TRUE|" in str(text):
+                        out.add(f"{m[1]}/{m[2]}")
+        except OSError:
+            pass
+    return out
+
+
+def firewall_on() -> bool:
+    """Windows only: a rule does nothing while its firewall is switched off, for example by another security program"""
+    import winreg
+    for profile in ("StandardProfile", "PublicProfile"):
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, RULES + "\\" + profile) as k:
+                if not winreg.QueryValueEx(k, "EnableFirewall")[0]:
+                    return False
+        except OSError:
+            return False
+    return True
+
+
+def windows_text(keys: list[str], close: bool) -> str:
+    """PowerShell that closes or opens these ports. A rule that blocks wins over every rule that allows."""
+    out = ["$ErrorActionPreference = 'Stop'"]
+    for proto, port in (block.parse_port(k).split("/") for k in keys):
+        name = f"SysNet-port-{proto}-{port}"
+        out.append(f"Get-NetFirewallRule -Name '{name}' -ErrorAction SilentlyContinue | Remove-NetFirewallRule")
+        if close:
+            out.append(f"New-NetFirewallRule -Name '{name}' -DisplayName 'SysNet: {proto.upper()} {port} closed' -Direction Inbound -Action Block -Protocol {proto.upper()} -LocalPort {port} -Profile Any | Out-Null")
+    return "\n".join(out)
+
+
+def set_windows(keys: list[str], close: bool) -> tuple[bool, str]:
+    """(done, error text); no text when the user said no"""
+    from . import harden
+    code = harden.elevated(windows_text(keys, close))
+    return code == 0, f"Windows Firewall ({code})" if code else ""
+
+
+def holder(d: Door):
+    """The program behind a port, as the window with the processes knows it, or None when it is gone"""
+    from . import sysinfo
+    try:
+        p = psutil.Process(d.pid) if d.pid else None
+        return sysinfo.Process(p.pid, p.name(), p.username(), start=p.create_time(), mine=p.username() == psutil.Process().username()) if p else None
+    except (psutil.Error, OSError):
+        return None
+
+
 def look() -> tuple[list[Door], int]:
     """(open ports, those that anybody can reach first; number of ports left out because they exist only for a moment)"""
     if LINUX:
@@ -122,6 +199,13 @@ def look() -> tuple[list[Door], int]:
         found = parse(view["listening"], view.get("processes")) if view and isinstance(view.get("listening"), str) else parse(run("ss", "-tulnpeHO"))
     else:
         found = from_psutil()
-    stay = [d for d in found if not brief(d)]
-    stay.sort(key=lambda d: (not d.naked, d.reach != NETWORK, d.proto, d.port, d.app.lower()))
+    shut = closed()
+    stay = [d for d in found if not brief(d) or d.key in shut]
+    for d in stay:
+        d.shut = d.key in shut
+    for key in shut - {d.key for d in stay}:                    # closed, and nobody waits there now
+        proto, port = key.split("/")
+        stay.append(Door(proto.upper(), int(port), reach=NETWORK, shut=True))
+        found.append(stay[-1])
+    stay.sort(key=lambda d: (not d.naked, d.shut, d.reach != NETWORK, d.proto, d.port, d.app.lower()))
     return stay, len(found) - len(stay)

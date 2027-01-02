@@ -35,7 +35,7 @@ STATES = (CHECKING, ASKING, RELEASED, LOCKED, LEFT, GONE)
 ROWS, SEEN = 1500, 4000
 MANY = 5                                                                            # scanners at VirusTotal that settle it
 LARGE = 2_000_000_000                                                               # larger files are examined where they are
-OPTIONS = {"downloads": True, "active": True, "usb": True, "trap": True, "weekly": True, "respond": False, "box": False, "ask": True, "programs": True, "documents": False, "days": 90}
+OPTIONS = {"downloads": True, "active": True, "usb": True, "trap": True, "weekly": True, "respond": False, "box": False, "ask": True, "hash": False, "programs": True, "documents": False, "days": 90}
 # box: are downloaded programs run in the box (box.py) before they are handed out? ask: may VirusTotal get the fingerprint; programs, documents: may the file itself be uploaded when nobody knows it there?
 
 
@@ -581,13 +581,16 @@ class Shield:
             if step:
                 step("vt")
             opinion = vt.ask(report.sha256, cancel)
-            active = report.kind in ("program", "script", "archive") or verdict == ODD and report.kind != "image"
-            if not opinion.known and not opinion.error and not self.thrifty and self.options["programs" if active else "documents"]:
+            if not opinion.known and not opinion.error and not self.thrifty and self.may_upload(path, name, report):
                 if step:
                     step("vt_send")
                 opinion = vt.send(path, report.sha256, cancel)
             verdict, why = decide(report, hits, listed, opinion)
         return Result(verdict, why, report, engine, opinion)
+
+    def may_upload(self, path: str, name: str, report) -> bool:
+        """The file itself, not only its hash. What could be private needs the permission for documents, however odd it looks."""
+        return not self.options["hash"] and (self.options["programs"] or self.options["documents"]) and self.options["documents" if scan.personal(path, name, report) else "programs"]
 
     @functools.cached_property
     def own(self) -> set[str]:

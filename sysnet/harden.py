@@ -241,7 +241,7 @@ def elevated(text: str, timeout=180, cancel=None) -> int | None:
                     ("show", ctypes.c_int), ("app", ctypes.c_void_p), ("list", ctypes.c_void_p), ("cls", ctypes.c_wchar_p), ("key", ctypes.c_void_p), ("hot", ctypes.c_ulong), ("icon", ctypes.c_void_p), ("process", ctypes.c_void_p)]
     info = Info(ctypes.sizeof(Info), 0x40, None, "runas", shell, f"-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand {code}", None, 0)
     if not ctypes.windll.shell32.ShellExecuteExW(ctypes.byref(info)) or not info.process:
-        return False
+        return None
     kernel = ctypes.windll.kernel32
     kernel.WaitForSingleObject.argtypes, kernel.CloseHandle.argtypes = [ctypes.c_void_p, ctypes.c_ulong], [ctypes.c_void_p]
     kernel.GetExitCodeProcess.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]

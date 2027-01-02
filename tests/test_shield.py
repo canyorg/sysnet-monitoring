@@ -503,9 +503,43 @@ def test_what_is_uploaded(tmp_path, vt):
         assert turn(s, 10, lambda n=name: state(s, n) not in ("", shield.CHECKING))
         assert sum(a[0] == "POST" for a in server.asked) == uploads, name
     server.asked.clear()
+    s.options.update(programs=True, documents=True, hash=True)           # only the hash, whatever else is allowed
+    (d / "only.exe").write_bytes(b"MZ5")
+    assert turn(s, 10, lambda: state(s, "only.exe") not in ("", shield.CHECKING))
+    assert server.asked and not any(a[0] == "POST" for a in server.asked)
+    server.asked.clear()
     s.options["ask"] = False
     (d / "quiet.exe").write_bytes(b"MZ4")
     assert turn(s, 10, lambda: state(s, "quiet.exe") == shield.RELEASED) and not server.asked      # not even the fingerprint
+
+
+def test_what_could_be_private_needs_the_permission_for_documents(tmp_path):
+    """A document stays one when it looks suspicious, and so does an archive that holds one"""
+    def archive(*names):
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w") as z:
+            for n in names:
+                z.writestr(n, b"x")
+        return out.getvalue()
+    odd = b"%PDF-1.7\n1 0 obj <</OpenAction 2 0 R /JavaScript (app.launchURL) /JS (x) /Launch /EmbeddedFile>> endobj\n"
+    s, _ = make(tmp_path)
+    assert shield.OPTIONS["hash"] is False and shield.OPTIONS["documents"] is False
+    for name, data, private in (("a.exe", b"MZ1", False), ("a.sh", b"#!/bin/sh\necho\n", False), ("odd.pdf", odd, True), ("macro.doc", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1 _VBA_PROJECT AutoOpen WScript.Shell", True),
+                                ("setup.msi", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", False), ("note.txt", b"hello", True), ("thing", b"\x01\x02", True), ("x.docx", archive("[Content_Types].xml", "word/document.xml"), True),
+                                ("tool.zip", archive("tool/run.exe", "tool/README.txt", "tool/LICENSE"), False), ("mine.zip", archive("run.exe", "passport.pdf"), True), ("photos.zip", archive("a.jpg"), True),
+                                ("keys.zip", archive("run.sh", "id.pem"), True), ("deep.zip", archive("run.exe", "more.zip"), True), ("win.zip", archive("a\\cv.pdf", "a\\run.exe"), True), ("broken.zip", b"PK\x03\x04 nothing", True),
+                                ("x.7z", b"7z\xbc\xaf\x27\x1c", True), ("x.tar.gz", b"\x1f\x8b123", True), ("disk.iso", b"\0" * 64, True)):
+        f = tmp_path / name
+        f.write_bytes(data)
+        r = scan.analyse(f, name)
+        assert scan.personal(f, name, r) is private, (name, r.kind, r.form)
+        s.options.update(programs=True, documents=False, hash=False)
+        assert s.may_upload(str(f), name, r) is not private
+        s.options["documents"] = True
+        assert s.may_upload(str(f), name, r)
+        s.options["hash"] = True
+        assert not s.may_upload(str(f), name, r)
+    assert scan.analyse(tmp_path / "odd.pdf", "odd.pdf").verdict == scan.ODD
 
 
 # ------------------------------------------------------------- the trap

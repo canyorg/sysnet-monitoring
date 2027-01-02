@@ -26,6 +26,10 @@ def make(tmp_path):
     return w
 
 
+def name(key: str) -> str:
+    return T["f_" + key].split("|")[0]
+
+
 def test_every_language_draws_and_is_remembered(tmp_path):
     w = make(tmp_path)
     w.set_nic("wlan0", True, "192.168.1.2")
@@ -36,7 +40,7 @@ def test_every_language_draws_and_is_remembered(tmp_path):
         w.set_language(code)
         w.grab()
         menu = w.build_menu(QMenu())
-        assert menu.actions()[0].text() == T["ai"] and menu.actions()[9].text() == T["copy"]
+        assert menu.actions()[0].text() == T["fw_menu"] and [a.text() for a in menu.actions() if a.menu()][:5] == [T["fs_" + s] for s in ("net", "safe", "back", "sys", "rep")]
         w.show_history()
         w._history_window.grab()
         assert make(tmp_path).cfg.value("language") == code
@@ -46,7 +50,7 @@ def test_every_language_draws_and_is_remembered(tmp_path):
 def test_menu_switches_language(tmp_path):
     w = make(tmp_path)
     menu = w.build_menu(QMenu())
-    sub = next(a.menu() for a in menu.actions() if a.text() == T["language"])
+    sub = next(a.menu() for a in menu.actions() if a.text() == name("language"))
     sub.actions()[2].trigger()
     assert T.lang == "de" and w.cfg.value("language") == "de"
     T.set("en")
@@ -293,7 +297,7 @@ def test_automatic_test_every_three_hours_and_old_setting(tmp_path, monkeypatch)
     assert w.daily_due()
     menu = w.build_menu(QMenu())
     box = next(a.menu() for a in menu.actions() if a.text() == T["settings"])
-    sub = next(a.menu() for a in box.actions() if a.text() == T["daily"])
+    sub = next(a.menu() for a in box.actions() if a.text() == name("daily"))
     assert [a.isChecked() for a in sub.actions()] == [False, False, True, False, False, False]
     w.cfg.remove("test_hours")
     w.cfg.setValue("daily_test", False)            # switched off in an older version: stays off
@@ -830,7 +834,7 @@ def test_security_window_in_every_language(tmp_path, monkeypatch):
         assert s.lan_table.item(1, 6).text() == T["lan_new"] and s.watch.isChecked()
         assert s.programs.item(0, 0).text() == "curl"
         menu = w.build_menu(QMenu())
-        assert "(50/100)" in menu.actions()[1].text()
+        assert any(a.menu() and "(50/100)" in a.text() for a in menu.actions())
     s.lan_table.selectRow(1)
     s.do_trust()
     assert s.lan_table.item(1, 6).text() == T["lan_known"]
@@ -984,7 +988,7 @@ def test_heat_alarm(tmp_path, monkeypatch):
     assert make(tmp_path).heat.limit == 80
     menu = w.build_menu(QMenu())
     box = next(a.menu() for a in menu.actions() if a.text() == T["settings"])
-    sub = next(a.menu() for a in box.actions() if a.text() == T["heat_menu"])
+    sub = next(a.menu() for a in box.actions() if a.text() == name("heat_alarm"))
     assert [a.isChecked() for a in sub.actions()] == [False, False, True, False, False, False]
 
 
@@ -997,7 +1001,7 @@ def test_rows_are_where_the_mouse_expects_them(tmp_path):
 
 def test_menu_button(tmp_path, monkeypatch):
     w, opened = make(tmp_path), []
-    monkeypatch.setattr(w, "open_menu", opened.append)
+    monkeypatch.setattr(w, "show_features", lambda: opened.append("all"))
     for code in LANGUAGES:
         w.set_language(code)
         r = w.menu_rect()
@@ -1007,7 +1011,7 @@ def test_menu_button(tmp_path, monkeypatch):
     spot = QPointF(w.menu_rect().center())
     for kind in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease):
         qt.sendEvent(w, QMouseEvent(kind, spot, spot, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
-    assert opened == [w.mapToGlobal(w.menu_rect().bottomLeft() + A.QPoint(0, 4))]
+    assert opened == ["all"]
 
 
 def test_temperature_report(tmp_path):

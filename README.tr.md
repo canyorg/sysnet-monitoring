@@ -16,6 +16,7 @@
 - [Kurulum](#kurulum)
 - [İlk beş dakika](#i̇lk-beş-dakika)
 - [Panel](#panel)
+- [Menü: her şeyi kolayca bul](#menü-her-şeyi-kolayca-bul)
 - [Aradığım hangi pencerede?](#aradığım-hangi-pencerede)
 - **Ağ**
   - [Bağlantılar: Kim kiminle konuşuyor?](#bağlantılar-kim-kiminle-konuşuyor)
@@ -70,7 +71,7 @@
 
 | Alan | Neler var? |
 |---|---|
-| **Ağ** | Her bağlantının programı, sitesi, ülkesi ve 1-10 arası risk puanı · 90 günlük geçmiş · düzenli bağlantıların (beaconing) tespiti · bağlantı başına gecikme ve kayıp · açık portlar · VPN ışığı, DNS sızıntı testi ve kill switch · raporlu hız testi · interneti hızlandıran ayarlar · kime ne kadar veri gittiği · adres, site ve program engelleme |
+| **Ağ** | Her bağlantının programı, sitesi, ülkesi ve 1-10 arası risk puanı · 90 günlük geçmiş · düzenli bağlantıların (beaconing) tespiti · bağlantı başına gecikme ve kayıp · açık portlar, onları kullanan programlar ve port kapatma · VPN ışığı, DNS sızıntı testi ve kill switch · raporlu hız testi · interneti hızlandıran ayarlar · kime ne kadar veri gittiği · adres, site ve program engelleme |
 | **Güvenlik** | 100 üzerinden puan ve düzeltme önerileri · kendiliğinden başlayanlar, MITRE ATT&CK numaralarıyla · kamerayı ve mikrofonu kimin kullandığı · USB geçmişi ve sahte klavye uyarısı · yanlış şifreler ve SSH girişleri · internete ilk kez çıkan programlar · ev ağındaki cihazlar · **sızma belirtilerine karşı alarmlar**: uzaktan yönetilen komut satırı, saldırgan komutları, komuta sunucuları, 4444 gibi portlar · şifre dosyalarını hangi programın açtığı · açıklamalı olay günlüğü · güncelleme kurma · **virüs koruması**: her indirme önce izole bir klasörde ClamAV veya Defender ile, istersen VirusTotal ile incelenir; karantina ve fidye yazılımı tuzağı · istersen **sandbox**: indirilen program yalıtılmış bir ortamda çalıştırılır ve ne yaptığı izlenir · kendi alarm kuralların · geri alınabilir sıkılaştırma ayarları · istersen **yedekleme**: sistemin açılabilir tam imajı, tüm dosyaların ya da seçtiğin klasörler; USB diske, sunucuya, Google Drive'a veya Proton Drive'a, şifreli · **önceki güne dönme**: dünkü, geçen haftaki ya da geçen ayki sistemine dön |
 | **Sistem** | Disk kullanımıyla birlikte tüm işlemler · bilgisayarı neyin yavaşlattığını söyleyen canlı grafikler · bir dosyayı kimin kullandığı · 24 saatten bir yıla kadar sıcaklık, CPU, RAM ve fan grafikleri, her noktada o an çalışan programlarla · işlemci sınırı, istersen otomatik · pil koruması · disk sağlığı · açılışı neyin yavaşlattığı |
 | **Özet** | Tek sayfalık haftalık özet · istersen kendi anahtarınla bağlayacağın, saatte bir sisteme not veren ve günlüklerde saldırı izi arayan yapay zekâ analisti |
@@ -97,11 +98,11 @@ bash install.sh
 
 1. **SysNet'i ilk kez VPN kapalıyken aç.** Böylece internet sağlayıcını öğrenir ve ileride DNS sızıntısını fark edebilir.
 2. **Ayrıntılı görünüme izin ver** (Linux). Şifreni bir kez ister; sonrasında her bağlantının hangi programa ait olduğunu görürsün.
-3. **Menü → Güvenlik** penceresini aç ve kırmızı satırları düzelt.
+3. **Menü → Güvenlik puanı** penceresini aç ve kırmızı satırları düzelt.
 4. **VPN'ini aç** ve ışığın yeşile döndüğünü kontrol et.
 5. **Bırak çalışsın.** Grafikler, geçmiş ve tanınan programlar zamanla kendiliğinden dolar. Güvenlik takibi ilk başta yalnızca öğrenir.
 6. **Virüs tarayıcısını kur** (Linux): Menü → **Virüs koruması** → **ClamAV'ı kur**. VirusTotal da kullanmak istersen aynı pencerenin **Ayarlar** sekmesine ücretsiz anahtarını gir.
-7. **Bir yedekleme planı oluştur**: Menü → **Yedekleme** → **Yeni plan**. Plan oluşturana kadar hiçbir şey yedeklenmez.
+7. **Bir yedekleme planı oluştur**: Menü → **Dosyalarını yedekle** → **Yeni plan**. Plan oluşturana kadar hiçbir şey yedeklenmez.
 
 ## Panel
 
@@ -112,7 +113,7 @@ bash install.sh
 | 1 | Sitelerin gördüğü genel IP adresin | Kopyalanır |
 | 2 | ↻ Yeni IP | Terminalindeki `newip` alias'ını, yoksa NordVPN veya Mullvad komutunu çalıştırır. Başka bir komut için: **Ayarlar** → **Yeni IP için komut** |
 | 3 | Robot | Yapay zekâ penceresini açar |
-| 4 | **Menü** | Tüm özellikler buradadır. Panelin herhangi bir yerine sağ tıklayınca da açılır. |
+| 4 | **Menü** | [Tüm özellikleri](#menü-her-şeyi-kolayca-bul) tek sayfada, arama kutusuyla açar. Panelin herhangi bir yerine sağ tıklarsan aynı liste küçük bir menü olarak gelir. |
 | 5 | VPN ışığı: yeşil açık, kırmızı kapalı. Kill switch açıkken çevresinde bir halka görünür | |
 | 6 | Küçük ok | Ayrıntıları açar ve kapatır |
 | 7 | Son hız testi | Testi başlatır (yaklaşık 17 saniye). Yeniden tıklarsan durur |
@@ -124,52 +125,62 @@ bash install.sh
 
 Diğer satırlar: **Konum** ve **ISP**, sitelerin seni nerede ve hangi sağlayıcıda gördüğünü gösterir; VPN açıksa VPN'in bilgileri görünür. **DNS** sisteminde ayarlı sunucuyu, **Test** ise sorularını gerçekte kimin yanıtladığını söyler. **Veri**, bugün ve bu ay ne kadar kullandığındır.
 
-Paneli sürükleyerek istediğin yere taşıyabilirsin. Ekranını paylaşacaksan önce Menü → **IP'yi gizle**. Dil, bildirimler ve otomatik başlatma da menüdedir.
+Paneli sürükleyerek istediğin yere taşıyabilirsin. Ekranını paylaşacaksan önce Menü → **IP'mi gizle**. Dil, bildirimler ve otomatik başlatma da menüdedir.
+
+## Menü: her şeyi kolayca bul
+
+![Tüm özellikler tek sayfada](assets/features.tr.png)
+
+Paneldeki **Menü** düğmesine tıkla. SysNet'in yapabildiği her şey konularına göre tek sayfada durur; her birinin altında ne işe yaradığı yazar. **Tek tıkla doğrudan ilgili yer açılır.** En üstte en çok aranan özellikler var: açık portlar, sistem yedeği, önceki güne dönme, virüs koruması, güvenlik puanı ve işlemler.
+
+**Aradığın şeyi yaz.** Arama başka kelimeleri de tanır: "iso" sistem yedeğini, "webcam" kamerayı, "hash" VirusTotal ayarlarını bulur. Enter tuşu ilk sonucu açar. Kill switch gibi özellikleri aynı sayfada açıp kapatabilirsin; ayarlar da sayfanın en altında.
+
+![Arama](assets/search.tr.png)
 
 ## Aradığım hangi pencerede?
 
 | Sorun | Bakacağın yer |
 |---|---|
 | VPN'im açık mı, DNS sızıntısı var mı? | Panel: VPN ışığı ve **Test** |
-| Şu an hangi program kiminle konuşuyor? | **Bağlantılar** → **Şu an** |
-| Dün gece saat 3'te ne oldu? | **Bağlantılar** → **Geçmiş** |
-| Düzenli olarak dışarıya bağlanan bir zararlı var mı? | **Bağlantılar** → **Düzenli bağlantılar** |
-| Kendini otomatik başlatan yeni bir şey var mı? | **Güvenlik takibi** |
-| Kameramı veya mikrofonumu kim kullandı? | **Güvenlik takibi** → **Kamera ve mikrofon** |
-| Tanımadığım bir USB cihazı takıldı mı? | **Güvenlik takibi** → **USB** |
-| Biri şifremi mi deniyor? | **Güvenlik takibi** → **Girişler** |
-| Bilgisayarıma biri sızdı mı? | **Alarmlar ve günlükler** → **Alarmlar** |
-| Kayıtlı şifrelerimi hangi program okuyor? | **Alarmlar ve günlükler** → **Erişimler** |
-| Sistem günlüğünde ne yazıyor, ne anlama geliyor? | **Alarmlar ve günlükler** → **Olay günlüğü** |
-| Güvenlik güncellemem eksik mi? | **Güvenlik** → **Güncellemeler** |
-| İndirdiğim dosya temiz mi? | **Virüs koruması** → **Dosyalar** |
+| Şu an hangi program kiminle konuşuyor? | **Şu anki bağlantılar** |
+| Dün gece saat 3'te ne oldu? | **Bağlantı geçmişi** |
+| Düzenli olarak dışarıya bağlanan bir zararlı var mı? | **Düzenli bağlantılar** |
+| Kendini otomatik başlatan yeni bir şey var mı? | **Kendiliğinden başlayanlar** |
+| Kameramı veya mikrofonumu kim kullandı? | **Kamera ve mikrofon** |
+| Tanımadığım bir USB cihazı takıldı mı? | **USB cihazları** |
+| Biri şifremi mi deniyor? | **Girişler** |
+| Bilgisayarıma biri sızdı mı? | **Alarmlar** |
+| Kayıtlı şifrelerimi hangi program okuyor? | **Gizli dosyalara erişim** |
+| Sistem günlüğünde ne yazıyor, ne anlama geliyor? | **Olay günlüğü** |
+| Güvenlik güncellemem eksik mi? | **Güncellemeler** |
+| İndirdiğim dosya temiz mi? | **Virüs koruması** |
 | Bu program çalışınca ne yapıyor? | **Virüs koruması** → **Sandbox'ta çalıştır** |
-| Bilgisayarımda zararlı yazılım var mı? | **Virüs koruması** → **Tarama** |
-| Şu olduğunda bana haber ver | **Alarmlar ve günlükler** → **Kurallarım** |
-| Sistemimi nasıl daha güvenli yaparım? | **Güvenlik** → **Sıkılaştırma** |
-| Bir felaketten sonra dosyalarımı nasıl geri alırım? | **Yedekleme** |
-| Güncelleme sistemi bozdu, düne nasıl dönerim? | **Yedekleme** → **Önceki güne dön** |
-| Bilgisayarım ne kadar güvende? | **Güvenlik** |
+| Bilgisayarımda zararlı yazılım var mı? | **Virüs taraması** |
+| Şu olduğunda bana haber ver | **Kurallarım** |
+| Sistemimi nasıl daha güvenli yaparım? | **Sistemi sıkılaştır** |
+| Bir felaketten sonra dosyalarımı nasıl geri alırım? | **Dosyaları geri yükle** |
+| Güncelleme sistemi bozdu, düne nasıl dönerim? | **Önceki güne dön** |
+| Bilgisayarım ne kadar güvende? | **Güvenlik puanı** |
 | Ev ağımda kimler var? | Paneldeki **LAN** satırı |
 | İnternet kotamı ne bitirdi? | **Trafik raporu** |
 | İnternet neden yavaş? | **Bağlantı raporu** ve **Hız raporu** |
 | İnterneti nasıl hızlandırırım? | **İnterneti hızlandır** |
-| Bilgisayar şu an neden yavaş? | **Sistem ve işlemler** → **Canlı** |
-| Diski hangi program kullanıyor? | **Sistem ve işlemler** → **Canlı** ya da **Okuma** ve **Yazma** sütunları |
-| Ağdakiler hangi programlarıma ulaşabilir? | **Bağlantılar** → **Açık portlar** |
-| Bu dosya neden silinmiyor, USB neden çıkmıyor? | **Sistem ve işlemler** → **Dosya ara** |
-| Saat 15'te bilgisayarı ne ısıttı? | **Sistem ve işlemler** → **Sıcaklık**, sonra grafikte o noktaya tıkla |
-| Bilgisayarı nasıl daha serin ve sessiz yaparım? | **Sistem ve işlemler** → **Güç** |
-| Diskim bozuluyor mu, doluyor mu? | **Sistem ve işlemler** → **Diskler** |
-| Bilgisayar neden yavaş açılıyor? | **Sistem ve işlemler** → **Başlangıç** |
+| Bilgisayar şu an neden yavaş? | **Canlı grafikler** |
+| Diski hangi program kullanıyor? | **Canlı grafikler** ya da **Okuma** ve **Yazma** sütunları |
+| Ağdakiler hangi programlarıma ulaşabilir? | **Açık portlar** |
+| Bu dosya neden silinmiyor, USB neden çıkmıyor? | **Bu dosyayı kim kullanıyor?** |
+| Saat 15'te bilgisayarı ne ısıttı? | **Sıcaklık**, sonra grafikte o noktaya tıkla |
+| Bilgisayarı nasıl daha serin ve sessiz yaparım? | **Güç ve pil** |
+| Diskim bozuluyor mu, doluyor mu? | **Diskler** |
+| Bilgisayar neden yavaş açılıyor? | **Başlangıç** |
 | Bu hafta neler oldu? | **Haftalık özet** |
 | Bütün bunlar benim için ne anlama geliyor? | Robot simgesi: **Yapay zekâ bağla** |
 
 **Bilgisayarda bir tuhaflık var, ne yapmalıyım?**
 
-1. **Alarmlar ve günlükler** → **Alarmlar**: Kırmızı bir satır var mı? Her alarm, saldırı değilse ne olabileceğini de yazar.
-2. **Güvenlik takibi** → **Kendiliğinden başlayanlar**: Yeni ya da olağan dışı bir kayıt var mı?
-3. **Bağlantılar** → **Şu an**: Kırmızı satırlar en üstte durur. Tanımadığına çift tıkla.
+1. **Alarmlar**: Kırmızı bir satır var mı? Her alarm, saldırı değilse ne olabileceğini de yazar.
+2. **Kendiliğinden başlayanlar**: Yeni ya da olağan dışı bir kayıt var mı?
+3. **Şu anki bağlantılar**: Kırmızı satırlar en üstte durur. Tanımadığına çift tıkla.
 4. **Düzenli bağlantılar**: Bir satırda hem "şüpheli" hem de "kurulu paketlerin hiçbirine ait değil" yazıyorsa bu en güçlü işarettir.
 5. Satıra sağ tıkla → **programının internetini kes**. Programı hemen durdurur, hiçbir şeyi silmez (Linux).
 6. Emin değil misin? Yapay zekâya incelet ya da geçmişi JSON olarak kaydedip bilen birine göster.
@@ -186,7 +197,7 @@ Paneli sürükleyerek istediğin yere taşıyabilirsin. Ekranını paylaşacaksa
 
 **Ne işe yarar?** Verilerinin kime gittiğini görürsün, tanımadığın programları fark edersin ve her şeyin gerçekten VPN'den geçip geçmediğini kontrol edersin.
 
-**Nasıl kullanılır?** Paneldeki ↓ veya ↑ satırına tıkla ya da Menü → **Bağlantılar**. Bir satıra **çift tıklarsan** "Bu nedir?" penceresi açılır: dosya, paket, servis, kullanıcı ve kendin kontrol edebileceğin komut. Engellemek için **sağ tıkla**.
+**Nasıl kullanılır?** Paneldeki ↓ veya ↑ satırına tıkla ya da Menü → **Şu anki bağlantılar**. Bir satıra **çift tıklarsan** "Bu nedir?" penceresi açılır: dosya, paket, servis, kullanıcı ve kendin kontrol edebileceğin komut. Engellemek için **sağ tıkla**.
 
 ![Bu nedir? penceresi](assets/details.tr.png)
 
@@ -234,11 +245,24 @@ E-posta, sohbet, bildirim ve güncelleme programları da düzenli bağlanır; ya
 
 ![Açık portlar](assets/ports.tr.png)
 
-**Nedir?** Başkalarının bağlanmasını bekleyen programların listesi ve onlara kimlerin ulaşabildiği: ağdaki herkes mi, yalnızca bu bilgisayar mı?
+**Nedir?** Başkalarının bağlanmasını bekleyen programların listesi: hangi program hangi portu kullanıyor ve o porta kimler ulaşabiliyor, ağdaki herkes mi, yalnızca bu bilgisayar mı?
 
-**Ne işe yarar?** Ağa açık her port, saldırgan için olası bir giriş noktasıdır. Gereksiz olanları burada görürsün.
+**Ne işe yarar?** Ağa açık her port, saldırgan için olası bir giriş noktasıdır. Gereksiz olanları burada görür ve kapatırsın.
 
-**Nasıl kullanılır?** **Bağlantılar** → **Açık portlar**. Yeşil satırlara yalnızca bu bilgisayar, sarı satırlara ağdaki herkes ulaşabilir. Kırmızı, Redis veya MongoDB gibi çoğu zaman şifre istemeyen bir servis olduğunu gösterir. Hangi program olduğunu görmek için satıra çift tıkla. Güvenlik duvarın bir portu dışarıya kapatıyor olabilir; SysNet programların ne sunduğunu gösterir.
+**Nasıl kullanılır?** Menü → **Açık portlar**. Yeşil satırlara yalnızca bu bilgisayar, sarı satırlara ağdaki herkes ulaşabilir. Kırmızı, Redis veya MongoDB gibi çoğu zaman şifre istemeyen bir servis olduğunu, mavi ise portu senin kapattığını gösterir. Bir satır seçtiğinde tablonun altında programı, işlem numarasını, dosyasını ve servisini görürsün.
+
+| Düğme | Ne yapar? |
+|---|---|
+| **Portu kapat** | Porta artık dışarıdan kimse ulaşamaz, dışarıdan gelen bağlantılar hemen kesilir. Program çalışmaya devam eder, bu bilgisayar da portu kullanabilir. Bilgisayarı yeniden başlatsan da kapalı kalır. |
+| **Portu yeniden aç** | Kapattığın portu açar. Kapalı portlar, kullanan program olmasa bile listede kalır; böylece onları kolayca bulursun. |
+| **Programı sonlandır** | Portu kullanan programı durdurur. Sistem servisleri çoğu zaman kendiliğinden yeniden başlar; SysNet bunu sana söyler. Böyle durumlarda portu kapatmak daha kesin sonuç verir. |
+| **Bu nedir?** | Programın dosyası, paketi, üreticisi ve ne olduğu |
+
+- **Linux:** SysNet güvenlik duvarında (nftables) kendine ait bir tablo kullanır. Bu tablo Docker veya Podman'in dışarıya açtığı portlar için de geçerlidir. İşlem şifreni ister. Dışarıdan bakan biri o portta hiçbir şey yokmuş gibi görür.
+- **Windows:** Windows Güvenlik Duvarı'na bir kural eklenir; Windows yönetici izni ister. Windows Güvenlik Duvarı kapalıysa kuralın etkisi olmaz, SysNet bunu önceden söyler. SysNet'i silmeden önce kapattığın portları yeniden aç, yoksa kurallar kalır.
+- **22 numaralı port (SSH) ve uzak masaüstü:** SysNet önce uyarır, çünkü bilgisayara uzaktan bağlıysan kendini dışarıda bırakırsın.
+- Bilgisayarının IP adresini aldığı port (DHCP) kapatılamaz.
+- Sisteminin güvenlik duvarı bir portu dışarıya zaten kapatıyor olabilir. SysNet programların neyi açtığını ve senin SysNet ile neyi kapattığını gösterir, başka güvenlik duvarlarının kurallarını göstermez.
 
 ## Risk puanı
 
@@ -284,7 +308,7 @@ E-posta, sohbet, bildirim ve güncelleme programları da düzenli bağlanır; ya
 
 **Ne işe yarar?** Bu soruları kim yanıtlıyorsa girdiğin tüm siteleri görebilir. VPN açıkken soruları hâlâ internet sağlayıcın yanıtlıyorsa buna **DNS sızıntısı** denir.
 
-**Nasıl kullanılır?** İkisi de kendiliğinden çalışır. Menü → **DNS testi yap** ile hemen başlatabilirsin.
+**Nasıl kullanılır?** İkisi de kendiliğinden çalışır. Menü → **DNS testi** ile hemen başlatabilirsin.
 
 | Sonuç | Anlamı |
 |---|---|
@@ -393,7 +417,7 @@ Ayarlar bilgisayarı yeniden başlatsan da geçerli kalır. Windows'ta iki ayar 
 
 **Ne işe yarar?** Nelerin eksik olduğunu görür ve düzeltirsin.
 
-**Nasıl kullanılır?** Menü → **Güvenlik**. Bir satır seç; neden önemli olduğunu ve ne yapman gerektiğini oku. Bazılarını **Şimdi düzelt** düğmesiyle SysNet kendisi düzeltir. Puana yalnızca SysNet'in okuyabildikleri dahildir; yüksek puan kesin güvenlik anlamına gelmez.
+**Nasıl kullanılır?** Menü → **Güvenlik puanı**. Bir satır seç; neden önemli olduğunu ve ne yapman gerektiğini oku. Bazılarını **Şimdi düzelt** düğmesiyle SysNet kendisi düzeltir. Puana yalnızca SysNet'in okuyabildikleri dahildir; yüksek puan kesin güvenlik anlamına gelmez.
 
 ## Kill switch
 
@@ -411,7 +435,7 @@ Ayarlar bilgisayarı yeniden başlatsan da geçerli kalır. Windows'ta iki ayar 
 
 **Ne işe yarar?** Yeni bir program internete çıktığında hemen haberin olur.
 
-**Nasıl kullanılır?** SysNet bir gün boyunca kullandığın programları öğrenir, sonra internete ilk kez çıkan her programı bildirir. Liste **Güvenlik** → **Programlar** sekmesindedir. "Paketi yok" yazan, kendi indirdiğin bir program olabilir; tanımıyorsan incele.
+**Nasıl kullanılır?** SysNet bir gün boyunca kullandığın programları öğrenir, sonra internete ilk kez çıkan her programı bildirir. Liste **İnternete çıkan programlar** sekmesindedir. "Paketi yok" yazan, kendi indirdiğin bir program olabilir; tanımıyorsan incele.
 
 ## Ev ağı
 
@@ -425,7 +449,7 @@ Ayarlar bilgisayarı yeniden başlatsan da geçerli kalır. Windows'ta iki ayar 
 
 ## Güvenlik takibi: kendiliğinden başlayanlar, kamera, USB, girişler
 
-Menü → **Güvenlik takibi**. Saldırganların geride bıraktığı izleri kaydeden dört liste. **SysNet ilk bakışta yalnızca öğrenir, sonra yeni olan her şeyi bildirir.** Her listenin bildirimini ayrı ayrı açıp kapatabilirsin.
+Menü → **Kendiliğinden başlayanlar**, **Kamera ve mikrofon**, **USB cihazları** veya **Girişler**. Saldırganların geride bıraktığı izleri kaydeden dört liste. **SysNet ilk bakışta yalnızca öğrenir, sonra yeni olan her şeyi bildirir.** Her listenin bildirimini ayrı ayrı açıp kapatabilirsin.
 
 ### Kendiliğinden başlayanlar
 
@@ -476,7 +500,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 1. İndirme biter bitmez dosya izole bir klasöre taşınır. Orada hiç kimse çalıştıramaz.
 2. SysNet dosyayı ayrı bir işlemde inceler. Linux'ta bubblewrap kuruluysa bu işlem internete çıkamaz ve dosyalarını göremez. Sahte uzantılara (`fatura.pdf.exe`), paketlenmiş koda, makrolara, saldırgan komutlarına, arşivlerin içindeki programlara ve daha fazlasına bakılır.
 3. Virüs tarayıcısı çalışır ve dosya bilinen zararlı yazılım listesiyle karşılaştırılır.
-4. Dosyanın parmak izi VirusTotal'e sorulur. VirusTotal dosyayı hiç görmemişse ve sen izin verdiysen 100 MB'a kadar olan programlar, betikler ve arşivler yüklenir; VirusTotal bunları kendi sandbox ortamında çalıştırır.
+4. Dosyanın parmak izi VirusTotal'e sorulur. VirusTotal dosyayı hiç görmemişse ve sen izin verdiysen 100 MB'a kadar olan programlar, betikler ve program arşivleri yüklenir; VirusTotal bunları kendi sandbox ortamında çalıştırır. Belgeler için ayrı bir izin gerekir. **Yalnızca hash gönder** açıksa hiçbir dosya yüklenmez.
 5. Açtıysan, program bu bilgisayardaki [sandbox'ta](#sandbox-program-çalışınca-ne-yapıyor) çalıştırılıp izlenir.
 6. **Temizse** aynı adla İndirilenler klasörüne döner ve haber alırsın. **Şüpheliyse** kararını bekler. **Zararlıysa** karantinaya gider.
 
@@ -498,7 +522,16 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 - [virustotal.com](https://www.virustotal.com/gui/my-apikey) adresinde ücretsiz bir hesap açman gerekir. Ücretsiz anahtar kişisel kullanım içindir; dakikada 4, günde 500 sorguya izin verir. SysNet bu sınırlara uyar.
 - Anahtarın masaüstünün anahtarlığında ya da yalnızca senin okuyabildiğin bir dosyada saklanır.
-- **Yüklediğin dosyaları başkaları da görebilir:** VirusTotal bunları iş ortaklarıyla paylaşır. **Ayarlar** sekmesinde üç ayrı seçenek var: yalnızca parmak izini sor, programları yükle, belgeleri yükle. Belgeler sen açana kadar yüklenmez. Dosyanın adı hiçbir zaman gönderilmez.
+- **Önce yalnızca dosyanın parmak izi gönderilir.** Bu, dosyadan hesaplanan bir sayıdır (SHA-256 hash'i); bundan dosyanın içeriğine ulaşılamaz. Bilinen programların çoğu için bu yeterlidir.
+- **Yüklediğin dosyaları başkaları da görebilir:** VirusTotal bunları iş ortaklarıyla paylaşır. Dosyanın adı hiçbir zaman gönderilmez. Neyin gönderileceğini Menü → **VirusTotal** altındaki dört seçenek belirler:
+
+| Seçenek | Başlangıçta | Ne yapar? |
+|---|---|---|
+| **Yeni dosyaları VirusTotal'e sor** | anahtar girince açık | Hash'i gönderir |
+| **Yalnızca hash gönder, dosyayı asla yükleme** | kapalı | Açıkken şüpheli olanlar dahil hiçbir dosya yüklenmez; alttaki iki seçenek devre dışı kalır. |
+| **Tanınmayan programları, betikleri ve arşivleri yükle** | açık | VirusTotal'in hiç görmediği dosyaları yükler. Arşivler ancak içinde program varsa ve hiç belge yoksa yüklenir. |
+| **Belgeleri ve diğer arşivleri de yükle** | kapalı | Belgeleri, resimleri, bunları içeren ya da içine bakılamayan arşivleri de yükler. Bu izin yoksa şüpheli bir belge bile bilgisayarından çıkmaz. |
+
 - Anahtarın yoksa **VirusTotal'de göster** düğmesi dosyanın sayfasını tarayıcında açar.
 
 </details>
@@ -521,7 +554,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 **Ne işe yarar?** Virüs tarayıcıları bildikleri dosyaları tanır. Sandbox ise programın **ne yaptığına** bakar: Dışarıya reverse shell açıyor mu? Başka dosyalar oluşturuyor mu? Şifrelerine ulaşmaya çalışıyor mu?
 
-**Nasıl kullanılır?** Başlangıçta kapalıdır. Menü → **Virüs koruması** → **Ayarlar** → **İndirilen programları önce sandbox'ta çalıştır**. Eksik programlar varsa (`bubblewrap`, `strace`) SysNet tek düğmeyle kurar. Bundan sonra indirdiğin her program, sana ulaşmadan önce en fazla 45 saniye izlenir. Tek bir dosyayı denemek için **Dosyalar** sekmesinde onu seç ve **Sandbox'ta çalıştır**'a bas.
+**Nasıl kullanılır?** Başlangıçta kapalıdır. Menü → **Sandbox** → **İndirilen programları önce sandbox'ta çalıştır**. Eksik programlar varsa (`bubblewrap`, `strace`) SysNet tek düğmeyle kurar. Bundan sonra indirdiğin her program, sana ulaşmadan önce en fazla 45 saniye izlenir. Tek bir dosyayı denemek için **Dosyalar** sekmesinde onu seç ve **Sandbox'ta çalıştır**'a bas.
 
 | Program orada ne görür? | Aslında ne var? |
 |---|---|
@@ -563,7 +596,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 **Ne işe yarar?** Bir sızmayı haftalar sonra değil, olurken öğrenirsin.
 
-**Nasıl kullanılır?** Kendiliğinden çalışır. Menü → **Alarmlar ve günlükler**. Menü düğmesindeki kırmızı veya sarı nokta yeni bir alarm olduğunu gösterir. Bir satır seçtiğinde ne anlama geldiğini, saldırı değilse ne olabileceğini ve hangi programın başlattığını okursun. **Bunu tanıyorum** dersen aynı olay için bir daha uyarı gelmez. **Adresi engelle** bağlantıyı keser (Linux).
+**Nasıl kullanılır?** Kendiliğinden çalışır. Menü → **Alarmlar**. Menü düğmesindeki kırmızı veya sarı nokta yeni bir alarm olduğunu gösterir. Bir satır seçtiğinde ne anlama geldiğini, saldırı değilse ne olabileceğini ve hangi programın başlattığını okursun. **Bunu tanıyorum** dersen aynı olay için bir daha uyarı gelmez. **Adresi engelle** bağlantıyı keser (Linux).
 
 | Ne için uyarır? | Örnekler |
 |---|---|
@@ -596,7 +629,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 **Ne işe yarar?** "Bu program neden tarayıcı şifrelerimi okuyor?" sorusunun yanıtı buradadır.
 
-**Nasıl kullanılır?** **Alarmlar ve günlükler** → **Erişimler**. Olağan dışı olanlar en üstte durur. SysNet; tarayıcı şifrelerini ve oturumlarını, SSH ve GPG anahtarlarını, şifre kasalarını, bulut ve Git erişim bilgilerini, kripto cüzdanlarını ve `/etc/shadow` dosyasını izler. Bir dosyanın açıldığını görür, içeriğini görmez. Linux'ta ayrıntılı görünüm gerekir. Windows, bir dosyayı kimin açtığını sıradan kullanıcılara söylemez.
+**Nasıl kullanılır?** **Gizli dosyalara erişim**. Olağan dışı olanlar en üstte durur. SysNet; tarayıcı şifrelerini ve oturumlarını, SSH ve GPG anahtarlarını, şifre kasalarını, bulut ve Git erişim bilgilerini, kripto cüzdanlarını ve `/etc/shadow` dosyasını izler. Bir dosyanın açıldığını görür, içeriğini görmez. Linux'ta ayrıntılı görünüm gerekir. Windows, bir dosyayı kimin açtığını sıradan kullanıcılara söylemez.
 
 ## Olay günlüğü
 
@@ -606,7 +639,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 **Ne işe yarar?** Bir şeyin neden çalışmadığını bulursun. Yanlış şifreleri, yeni kullanıcıları, yeni servisleri, silinen günlükleri ve Microsoft Defender'ın bulduklarını görürsün.
 
-**Nasıl kullanılır?** **Alarmlar ve günlükler** → **Olay günlüğü**. Güvenlik, hatalar, uyarılar ya da hepsi arasından seç ve dönemi belirle. Yaklaşık 30 tür kayıt sade bir dille açıklanır; sarı olanlar bir saldırının izi olabilir. Solda, Olay Görüntüleyicisi'ndeki gibi günlüğün bir bölümünü seçebilirsin: güvenlik, çekirdek, servisler, güncellemeler, ağ, uzaktan erişim ve diğerleri. **Dosya olarak kaydet** CSV dosyası oluşturur. **Bu tekrarlanırsa alarm ver…** seçtiğin kayıttan bir kural yapar. Windows'ta "Security" günlüğünü yalnızca yöneticiler okuyabilir.
+**Nasıl kullanılır?** **Olay günlüğü**. Güvenlik, hatalar, uyarılar ya da hepsi arasından seç ve dönemi belirle. Yaklaşık 30 tür kayıt sade bir dille açıklanır; sarı olanlar bir saldırının izi olabilir. Solda, Olay Görüntüleyicisi'ndeki gibi günlüğün bir bölümünü seçebilirsin: güvenlik, çekirdek, servisler, güncellemeler, ağ, uzaktan erişim ve diğerleri. **Dosya olarak kaydet** CSV dosyası oluşturur. **Bu tekrarlanırsa alarm ver…** seçtiğin kayıttan bir kural yapar. Windows'ta "Security" günlüğünü yalnızca yöneticiler okuyabilir.
 
 ## Kendi alarm kurallarım
 
@@ -616,7 +649,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 **Ne işe yarar?** Yalnızca SysNet'in bildiği belirtileri değil, senin için önemli olanları da öğrenirsin.
 
-**Nasıl kullanılır?** **Alarmlar ve günlükler** → **Kurallarım** → **Yeni kural…** ya da **Hazır kurallar…**. Olayı seç, içinde ne geçmesi gerektiğini yaz ve önemini belirle. `*` herhangi bir metnin yerine geçer, `|` "veya" anlamına gelir.
+**Nasıl kullanılır?** **Kurallarım** → **Yeni kural…** ya da **Hazır kurallar…**. Olayı seç, içinde ne geçmesi gerektiğini yaz ve önemini belirle. `*` herhangi bir metnin yerine geçer, `|` "veya" anlamına gelir.
 
 | Olay | Örnek |
 |---|---|
@@ -639,7 +672,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 **Ne işe yarar?** Saldırıların çoğu, güncellemesi çoktan yayımlanmış açıkları kullanır.
 
-**Nasıl kullanılır?** **Güvenlik** → **Güncellemeler**. SysNet günde bir kez kontrol eder ve bekleyen güvenlik güncellemesi varsa haber verir. **Hepsini kur** ya da **Yalnızca güvenlik** (Fedora) şifreni ister ve `dnf` veya `apt` komutunu çalıştırır; SysNet'i kapatsan da kurulum sürer. Windows'ta programları `winget` ile kurar, Windows'un kendi güncellemeleri için Windows Update'i açar. Sen tıklamadan hiçbir şey kurulmaz. SysNet'in yeni sürümü çıktığında yalnızca haber verilir ve indirme sayfası açılır.
+**Nasıl kullanılır?** **Güncellemeler**. SysNet günde bir kez kontrol eder ve bekleyen güvenlik güncellemesi varsa haber verir. **Hepsini kur** ya da **Yalnızca güvenlik** (Fedora) şifreni ister ve `dnf` veya `apt` komutunu çalıştırır; SysNet'i kapatsan da kurulum sürer. Windows'ta programları `winget` ile kurar, Windows'un kendi güncellemeleri için Windows Update'i açar. Sen tıklamadan hiçbir şey kurulmaz. SysNet'in yeni sürümü çıktığında yalnızca haber verilir ve indirme sayfası açılır.
 
 ## Sıkılaştırma
 
@@ -649,7 +682,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 **Ne işe yarar?** Bir saldırıyı daha başlamadan zorlaştırır.
 
-**Nasıl kullanılır?** **Güvenlik** → **Sıkılaştırma**. Her madde ne işe yaradığını ve hangi durumda sorun çıkarabileceğini yazar. İşaretleyip **Uygula**'ya bas. İşareti kaldırırsan ayar eski hâline döner. Senin karar vermen gerekenler, örneğin SSH'ye şifresiz giriş, kopyalayabileceğin bir komut olarak gösterilir.
+**Nasıl kullanılır?** **Sistemi sıkılaştır**. Her madde ne işe yaradığını ve hangi durumda sorun çıkarabileceğini yazar. İşaretleyip **Uygula**'ya bas. İşareti kaldırırsan ayar eski hâline döner. Senin karar vermen gerekenler, örneğin SSH'ye şifresiz giriş, kopyalayabileceğin bir komut olarak gösterilir.
 
 - **Linux:** çekirdek bilgileri, eBPF, başka programların belleğini okuma, bağlantı dosyalarıyla yapılan hileler, ağdan gelen yönlendirmeler, ev klasörü ve anahtar izinleri, SSH, otomatik güncelleme, gereksiz servisler, işlemci açıkları, otomatik oturum açma, DNS, USBGuard.
 - **Windows:** Kullanıcı Hesabı Denetimi, SMB 1, Uzak Masaüstü, otomatik çalıştırma, LLMNR, saklanan şifrelerin korunması, bellek bütünlüğü, PowerShell kaydı, güvenlik duvarı, SmartScreen, dosya uzantıları. Windows, tüm bilgisayarı etkileyen her değişiklikten önce sana sorar.
@@ -662,7 +695,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 
 **Ne işe yarar?** Bozulan diske, çalınan bilgisayara, fidye yazılımına ve yanlışlıkla sildiğin dosyalara karşı seni korur.
 
-**Nasıl kullanılır?** Menü → **Yedekleme** → **Yeni plan**. Planın önündeki kutucukla onu açıp kapatabilirsin.
+**Nasıl kullanılır?** Menü → **Dosyalarını yedekle** → **Yeni plan**. Planın önündeki kutucukla onu açıp kapatabilirsin.
 
 ![Yedekleme planı](assets/backup-plan.tr.png)
 
@@ -736,7 +769,7 @@ ISO dosyasını [Relax-and-Recover](https://relax-and-recover.org) hazırlar. Bu
 
 **Ne işe yarar?** Bir güncelleme, bir sürücü ya da yanlış bir kurulum sistemi bozduğunda veya günler önce yerleşmiş bir zararlı yazılım bulunduğunda sistemini eski hâline döndürürsün.
 
-**Nasıl kullanılır?** Menü → **Yedekleme** → **Önceki güne dön** → **Aç**. Gerektiğinde bir tarih seç, **Bu kayda dön**'e bas ve bilgisayarı yeniden başlat. Hepsi bir yeniden başlatma kadar sürer.
+**Nasıl kullanılır?** Menü → **Önceki güne dön** → **Aç**. Gerektiğinde bir tarih seç, **Bu kayda dön**'e bas ve bilgisayarı yeniden başlat. Hepsi bir yeniden başlatma kadar sürer.
 
 | | |
 |---|---|
@@ -751,7 +784,7 @@ ISO dosyasını [Relax-and-Recover](https://relax-and-recover.org) hazırlar. Bu
 <details><summary><b>Neleri yapamaz?</b></summary>
 
 - **Yedeğin yerini tutmaz.** Kayıtlar aynı diskte durur. Disk bozulursa ya da root yetkisi alan bir saldırgan silerse hepsi gider. Yedek almaya devam et.
-- **Zararlı yazılım `/home` içinde de olabilir,** örneğin masaüstünün otomatik başlatma klasöründe. Önceki güne dönmek oraya dokunmaz. Döndükten sonra **Güvenlik takibi** → **Kendiliğinden başlayanlar**'a bak. Şüphen sürüyorsa dosyalarını o tarihten önceki bir yedekten geri yükle.
+- **Zararlı yazılım `/home` içinde de olabilir,** örneğin masaüstünün otomatik başlatma klasöründe. Önceki güne dönmek oraya dokunmaz. Döndükten sonra **Kendiliğinden başlayanlar**'a bak. Şüphen sürüyorsa dosyalarını o tarihten önceki bir yedekten geri yükle.
 - **Alt bölümlere ayrılmış btrfs gerekir;** Fedora'nın standart kurulumu böyledir. Snapper kullanan sistemlerde (openSUSE) benzer bir özellik zaten vardır, SysNet onlara dokunmaz.
 - **Nasıl test ediliyor?** GitHub'da gerçek bir Fedora yeni bir çekirdek kurar, eskisini kaybeder, bilerek bozulur ve önceki güne döner; ardından eskisi gibi çalışması gerekir. Açılış menüsünden dönme de denenir ([test](tests/snap_vm.py)).
 
@@ -761,7 +794,7 @@ ISO dosyasını [Relax-and-Recover](https://relax-and-recover.org) hazırlar. Bu
 
 # Sistem
 
-Menü → **Sistem ve işlemler** ya da paneldeki **Sistem** satırına tıkla.
+Menü → **İşlemler** ya da paneldeki **Sistem** satırına tıkla.
 
 ## İşlemler ve canlı görünüm
 
@@ -915,13 +948,13 @@ En üstte 0-100 arası bir **sistem notu** ve gerekçeleri, **Saldırı var mı?
 | VPN 8 saniyeden uzun süre koptuğunda ve geri geldiğinde | **Ayarlar** → **VPN kopunca haber ver** |
 | Tehlikeli bir adrese bağlanıldığında | **Ayarlar** → **Riskli adreslerde beni uyar** |
 | Bir program internete ilk kez çıktığında | **Ayarlar** → **Yeni programları bana bildir** |
-| Ev ağına yeni bir cihaz bağlandığında | **Güvenlik** → **Ev ağım** |
+| Ev ağına yeni bir cihaz bağlandığında | **Ağımdaki cihazlar** |
 | İnternet her zamankinden yavaş olduğunda | **Ayarlar** → **Otomatik hız testi** |
 | İşlemci çok ısındığında | **Ayarlar** → **Sıcaklık uyarısı** |
-| Kendiliğinden başlayan yeni veya değişmiş bir kayıt, kamera veya mikrofonun ilk kullanımı, yeni USB cihazı, art arda yanlış şifre, arızalanan disk, haftalık özet | **Ayarlar** → **Takip bildirimleri** |
-| Sızma belirtisi, beklenmedik bir programın şifre dosyası açması, alışılmadık bellek kullanımı, bekleyen güvenlik güncellemesi | **Ayarlar** → **Takip bildirimleri** |
-| Zararlı veya şüpheli dosya, temiz çıkan indirme, biten tarama, kendi kuralların | **Ayarlar** → **Takip bildirimleri** |
-| Yedek alınamadığında, disk beklendiğinde ya da senin tıklaman gerektiğinde | **Ayarlar** → **Takip bildirimleri** |
+| Kendiliğinden başlayan yeni veya değişmiş bir kayıt, kamera veya mikrofonun ilk kullanımı, yeni USB cihazı, art arda yanlış şifre, arızalanan disk, haftalık özet | **Ayarlar** → **Bildirimler** |
+| Sızma belirtisi, beklenmedik bir programın şifre dosyası açması, alışılmadık bellek kullanımı, bekleyen güvenlik güncellemesi | **Ayarlar** → **Bildirimler** |
+| Zararlı veya şüpheli dosya, temiz çıkan indirme, biten tarama, kendi kuralların | **Ayarlar** → **Bildirimler** |
+| Yedek alınamadığında, disk beklendiğinde ya da senin tıklaman gerektiğinde | **Ayarlar** → **Bildirimler** |
 | İşlemci 5 dakika boyunca yoğun çalıştığında | **Ayarlar** → **İşlemci uyarısı** |
 | Yapay zekâ bir şey bulduğunda (yalnızca bağladıysan) | Yapay zekâ penceresinden |
 
@@ -933,7 +966,7 @@ En üstte 0-100 arası bir **sistem notu** ve gerekçeleri, **Saldırı var mı?
 | VPN ışığı, DNS testi, hız testi | ✓ | ✓ |
 | İnterneti hızlandırma | ✓, en fazla 7 ayar | ✓, 2 ayar |
 | Canlı grafikler, disk kullanımı, dosya arama | ✓ | ✓, dosya arama yalnızca tam yolla |
-| Açık portlar | ✓ | ✓ |
+| Açık portlar ve port kapatma | ✓ | ✓ |
 | Bağlantı başına gecikme ve kayıp | ✓ | – |
 | Ayrıntılı görünüm, engelleme, kill switch, trafik raporu | ✓ | – |
 | Tarayıcı kaydı | ✓ | ✓, elle kaydedilir |
@@ -965,7 +998,7 @@ SysNet'in penceresi senin yetkilerinle çalışır. Linux'ta yalnızca sistemde 
 | Ne için? | Ne yapılır? |
 |---|---|
 | Ayrıntılı görünüm | `sysnet-view` servisi sana hangi bağlantının hangi programa ait olduğunu, hangi komutların saldırgan komutlarına benzediğini ve şifre dosyalarını hangi programın açtığını bildirir. |
-| Engelleme, kill switch | Güvenlik duvarında SysNet'e ait ayrı bir tablo, `/etc/hosts` dosyasında SysNet'e ait satırlar |
+| Engelleme, kill switch, kapatılan portlar | Güvenlik duvarında SysNet'e ait ayrı bir tablo, `/etc/hosts` dosyasında SysNet'e ait satırlar |
 | İşlemci sınırı, pil koruması | `/sys` içinde tek bir sayı; her açılışta yeniden yazılır |
 | İnterneti hızlandırma | Çekirdeğin ve NetworkManager'ın birkaç ayarı. Eski değerler saklanır ve geri yüklenebilir |
 | Otomatik sınır | Ağa erişimi olmayan `sysnet-power` servisi |

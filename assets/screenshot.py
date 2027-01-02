@@ -510,6 +510,16 @@ for lang in LANGUAGES:
                 Check("login", 5, "good"), Check("loose", 5, "good"), Check("boot", 5, "unknown")]
     shots.append(grab(w))
     numbered(w).save(str(OUT / f"panel{end}.png"))
+    from sysnet.featurewindow import FeatureWindow
+    for name, words in (("features", ""), ("search", {"": "backup", ".tr": "yedek", ".de": "backup", ".ru": "копия"}[end])):
+        all_ = FeatureWindow(w)
+        all_.resize(1040, 820 if not words else 330)
+        all_.search.setText(words)
+        all_.show()
+        qt.processEvents()
+        all_.search.clearFocus()
+        grab(all_).save(str(OUT / f"{name}{end}.png"))
+        all_.close()
     menu = w.build_menu(QMenu())
     menu.resize(menu.sizeHint())
     shots.append(grab(menu))
@@ -583,7 +593,9 @@ for lang in LANGUAGES:
                           d("TCP", 22, "sshd", 1201, "root", unit="/system.slice/sshd.service", addresses=["0.0.0.0", "::"], reach="network"),
                           d("TCP", 1716, "kdeconnectd", 3120, "anna", addresses=["*"], reach="network"), d("UDP", 5353, "avahi-daemon", 940, "avahi", unit="/system.slice/avahi-daemon.service",
                             addresses=["0.0.0.0", "::"], reach="network"), d("TCP", 631, "cupsd", 1102, "root", unit="/system.slice/cups.service", addresses=["127.0.0.1", "::1"]),
+                          d("TCP", 445, "smbd", 1410, "root", "/usr/sbin/smbd", "/system.slice/smb.service", ["0.0.0.0", "::"], "network", True),
                           d("TCP", 8080, "python3", 6220, "anna", addresses=["127.0.0.1"])], 7))
+    f.doors.table.setCurrentCell(0, 0)
     qt.processEvents()
     grab(f).save(str(OUT / f"ports{end}.png"))
     facts = {"app": "nordvpnd", "exe": "/usr/sbin/nordvpnd", "service": "nordvpnd.service", "description": "NordVPN Daemon", "user": "root",

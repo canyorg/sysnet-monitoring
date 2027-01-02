@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QFileDialog, QH
                                QPushButton, QSystemTrayIcon, QTableWidget, QTableWidgetItem,
                                QTabWidget, QToolTip, QVBoxLayout, QWidget)
 
-from . import (__version__, advice, ai, backup, block, boot, conns, cpulimit, diskhealth, flowlog, engines, forensics, geo, harden, health, heatlog, ioc, lan, net, newip, probe, proclog, programs, respond,
+from . import (__version__, advice, ai, backup, block, boot, conns, cpulimit, diskhealth, flowlog, engines, features, forensics, geo, harden, health, heatlog, ioc, lan, net, newip, probe, proclog, programs, respond,
                risk, rules, shield, speed, stats, store, sysinfo, traffic, updates, watch)
 from .i18n import LANGUAGES, T
 from .qsafe import QMessageBox, plain, popup, retire
@@ -691,7 +691,7 @@ class Panel(QWidget):
         self.watch, self.disk_log, self.boot_log = watch.Watch(folder), diskhealth.DiskLog(folder), boot.BootLog(folder)
         self.drives: list[diskhealth.Drive] = []
         self.watch.command = " ".join(f'"{c}"' for c in launch_command())
-        self._watch_window = self._week_window = self._boost_window = None
+        self._watch_window = self._week_window = self._boost_window = self._feature_window = None
         self.boosts = store.Boosts(folder)
         self.battery_test = sysinfo.BatteryTest(folder)
         self.heat_found.connect(self.tell_heat)
@@ -1148,7 +1148,7 @@ class Panel(QWidget):
         ready = s.engine.ready()
         return [("protection", "off" if not (o["downloads"] or o["active"]) else "good" if ready else "mid", T["gd_on"] + f" ({s.engine.name})" if ready and (o["downloads"] or o["active"]) else T["gd_half"] if o["downloads"] or o["active"] else T["gd_off"]),
                 ("respond", "good" if o["respond"] else "off", T["gd_on" if o["respond"] else "gd_off"]),
-                ("virustotal", "good" if self.vt_key and o["ask"] else "off", (T["gd_docs"] if o["documents"] else T["gd_nodocs"] if o["programs"] else T["gd_print"]) if self.vt_key and o["ask"] else T["gd_off"]),
+                ("virustotal", "good" if self.vt_key and o["ask"] else "off", (T["gd_print"] if o["hash"] else T["gd_docs"] if o["documents"] else T["gd_nodocs"] if o["programs"] else T["gd_print"]) if self.vt_key and o["ask"] else T["gd_off"]),
                 ("backup", {"good": "good", "here": "mid", "late": "mid", "bad": "bad", "off": "off"}[state], T["gd_off"] if state == "off" else T["gd_" + state] + (f", {datetime.fromtimestamp(p['done']):%d.%m. %H:%M}" if p.get("done") else ""))]
 
     def guard_checks(self) -> list[health.Check]:
@@ -1235,13 +1235,15 @@ class Panel(QWidget):
         self.scanner_busy = False
         self.scanner_note = T["p_installed"] if ok else f"{T['root_failed']}: {error}" if error else T["act_cancelled"]
 
-    def show_protection(self, tab=0):
+    def show_protection(self, tab=0, at=""):
         from .protectwindow import ProtectWindow
         if not (self._protect_window and self._protect_window.isVisible()):
             retire(self._protect_window)
             self._protect_window = ProtectWindow(self, tab)
             self._protect_window.show()
         self._protect_window.tabs.setCurrentIndex(tab)
+        if at:
+            self._protect_window.point(at)
         self._protect_window.raise_()
 
     def log_alarm(self, kind: str, level: int, title: str, text: str, attack="", key=""):
@@ -1746,7 +1748,9 @@ class Panel(QWidget):
         elif action == "kill_on":
             self.set_kill(True, parent)
         elif action == "flows":
-            self.show_flows()
+            self.show_flows(0)
+        elif action == "ports":
+            self.show_ports()
         elif action == "protection":
             self.show_protection()
         elif action == "backup":
@@ -2292,7 +2296,7 @@ class Panel(QWidget):
         self._ai_window.raise_()
 
     def open_from_alert(self, what: str):
-        {"report": self.show_report, "flows": self.show_flows, "ai": self.show_ai, "programs": lambda: self.show_safety(1), "updates": lambda: self.show_safety(3), "alarms": self.show_alarms, "protection": self.show_protection, "backup": self.show_backup, "scan": lambda: self.show_protection(1),
+        {"report": self.show_report, "flows": lambda: self.show_flows(0), "ai": self.show_ai, "programs": lambda: self.show_safety(1), "updates": lambda: self.show_safety(3), "alarms": self.show_alarms, "protection": self.show_protection, "backup": self.show_backup, "scan": lambda: self.show_protection(1),
          "lan": self.show_lan, "system": self.show_system, "week": self.show_week, "disks": lambda: self.show_system(page=7),
          "starts": self.show_watch, "eyes": lambda: self.show_watch(1), "usb": lambda: self.show_watch(2), "logins": lambda: self.show_watch(3)}[what]()
 
@@ -2861,7 +2865,7 @@ class Panel(QWidget):
             self.toggle_details(not self.open)
         elif self._press is not None and self.menu_rect().contains(self._press):
             self._press = None
-            self.open_menu(self.mapToGlobal(self.menu_rect().bottomLeft() + QPoint(0, 4)))
+            self.show_features()
         elif self._press is not None and self.app_rect().contains(self._press):
             self.show_app()
         elif self._press is not None and self.lan_rect().contains(self._press):
@@ -2889,126 +2893,64 @@ class Panel(QWidget):
         popup(self.build_menu(QMenu(self)), pos)
 
     def build_menu(self, m: QMenu) -> QMenu:
+        """A right click on the panel, and the symbol in the taskbar of Windows: the same features as in the window, by subject"""
         m.clear()
-
-        def add(text, slot, checked=None, enabled=True, menu=None):
-            a = QAction(text, menu or m)
-            a.setEnabled(enabled)
-            if checked is not None:
-                a.setCheckable(True)
-                a.setChecked(checked)
-            a.triggered.connect(slot)
-            if not menu:
-                m.addAction(a)
-            return a
-
-        name = ai.PROVIDERS[self.ai_provider]["name"]
-        add(T["ai_menu"].format(name=name) if self.ai_connected() else T["ai"], self.show_ai)
+        found = features.all_of(self)
+        by_key = {f.key: f for f in found}
+        first = m.addAction(T["fw_menu"])
+        first.triggered.connect(lambda *_: self.show_features())
         font = QFont(m.font())
         font.setBold(True)
-        m.actions()[0].setFont(font)
-        points = health.score(self.health) if self.health else None
-        add(T["safety"] + ("…" if points is None else f" ({points}/100)…"), lambda: self.show_safety())
-        new = len(self.watchman.alarms.unseen())
-        add(T["g_menu"] + (f" ({new})…" if new else "…"), lambda: self.show_alarms())
-        held = sum(r["state"] == shield.ASKING for r in self.shield.cases.listed())
-        add(T["p_menu"] + (f" ({held})…" if held else "…"), lambda: self.show_protection())
-        add(T["bk_menu"] + "…", lambda: self.show_backup())
-        if watch.SUPPORTED:
-            add(T["w_menu"], lambda: self.show_watch())
-        add(T["sys_menu"], lambda: self.show_system())
-        add(T["lan_open"], self.show_lan)
+        first.setFont(font)
+        for key in ("alarms", "virus"):                  # something waits for an answer
+            if by_key[key].note:
+                features.put_in(m, by_key[key])
         m.addSeparator()
-        add(T["copy"], lambda: self.copy(self.addr), enabled=bool(self.addr))
-        add(T["ip_get"], self.get_new_ip, enabled=not self.newip_busy)
-        add(T["copyall"], lambda: self.copy(self.details()))
-        add(T["refresh"], self.refresh)
-        if self.test_now:
-            add(T["speedstop"], self.stop_by_hand)
-        else:
-            add(T["speedtest"], lambda: self.start_speed_test(), enabled=bool(self.nic))
-        add(T["leaktest"], self.run_leak_test)
-        add(T["report"], self.show_report, enabled=self.speeds.last is not None)
-        add(T["speedreport"], lambda: self.show_history(0))
-        add(T["o_menu"], self.show_boost)
-        if conns.LINUX:
-            add(T["traffic"], self.show_traffic)
-        add(T["history"], lambda: self.show_history(1))
-        add(T["y_menu"], self.show_week)
-        add(T["flows"], self.show_flows)
-        add(T["browser"], self.show_browser)
-        if block.supported():
-            add(T["block"], lambda: self.show_blocks())
-            m.addSeparator()
-            add(T["view"], lambda on: self.set_view(on), block.read_options()["view"] is not None, not self.block_busy)
-            add(T["kill"], lambda on: self.set_kill(on), bool(block.read_options()["kill"]), not self.block_busy)
+        for section in features.SECTIONS[:-1]:
+            sub = m.addMenu(T["fs_" + section] + (f" ({by_key['score'].note})" if section == "safe" and by_key["score"].note else ""))
+            for f in found:
+                if f.section == section:
+                    features.put_in(sub, f)
         m.addSeparator()
-        add(T["more"], self.toggle_details, self.open)
-        add(T["hide"], self.toggle_hidden, self.hidden)
-        add(T["top"], self.toggle_top, self.on_top)
-        box = m.addMenu(T["settings"])
-
-        def option(*args, **kwargs):
-            box.addAction(add(*args, **kwargs, menu=box))
-        option(T["notify"], self.toggle_notify, self.notify)
-        sub = box.addMenu(T["daily"])
-        group = QActionGroup(sub)
-        for hours in (0, *HOUR_CHOICES):
-            a = QAction(T["every_h"].format(n=hours) if hours else T["off"], sub)
-            a.setCheckable(True)
-            a.setChecked(hours == self.test_hours)
-            a.triggered.connect(lambda _, h=hours: self.set_test_hours(h))
-            group.addAction(a)
-            sub.addAction(a)
-        sub = box.addMenu(T["heat_menu"])
-        group = QActionGroup(sub)
-        for limit in sysinfo.LIMITS:
-            a = QAction(T["heat_from"].format(n=limit) if limit else T["off"], sub)
-            a.setCheckable(True)
-            a.setChecked(limit == self.heat.limit)
-            a.triggered.connect(lambda _, n=limit: self.set_heat_limit(n))
-            group.addAction(a)
-            sub.addAction(a)
-        sub = box.addMenu(T["cpu_menu"])
-        group = QActionGroup(sub)
-        for limit in ioc.CPU_LIMITS:
-            a = QAction(T["cpu_from"].format(n=T.percent(limit)) if limit else T["off"], sub)
-            a.setCheckable(True)
-            a.setChecked(limit == self.processor.limit)
-            a.triggered.connect(lambda _, n=limit: self.set_cpu_limit(n))
-            group.addAction(a)
-            sub.addAction(a)
-        option(T["risk_menu"], self.toggle_risk, self.risk_on)
-        option(T["prog_alert"], self.toggle_new, self.tell_new)
-        sub = box.addMenu(T["n_menu"])
-        for name in ("virus", "clean", "backup", "rules", "ioc", "files", "ram", "starts", "eyes", "usb", "logins", "disk", "updates", "week"):
-            a = QAction(T["n_" + name], sub)
-            a.setCheckable(True)
-            a.setChecked(self.tells(name))
-            a.triggered.connect(lambda on, n=name: self.set_tell(n, on))
-            sub.addAction(a)
-        option(T["keep"], self.toggle_keep, self.keep)
-        if Autostart.supported:
-            option(T["auto"], lambda on: Autostart.set(on), Autostart.enabled())
-        box.addSeparator()
-        option(T["expected"], self.ask_expected)
-        option(T["ip_command"], self.ask_newip_command)
-        sub = box.addMenu(T["icon_menu"])
-        sub.addAction(T["icon_pick"]).triggered.connect(self.pick_ai_icon)
-        sub.addAction(T["icon_own"]).triggered.connect(lambda: self.set_ai_icon())
-        sub = m.addMenu(T["language"])
-        group = QActionGroup(sub)
-        for code, name in LANGUAGES.items():
-            a = QAction(name, sub)
-            a.setCheckable(True)
-            a.setChecked(code == T.lang)
-            a.triggered.connect(lambda _, c=code: self.set_language(c))
-            group.addAction(a)
-            sub.addAction(a)
-        add(T["help"], lambda: QDesktopServices.openUrl(
-            QUrl(HELP.format("" if T.lang == "en" else "." + T.lang))))
-        add(T["quit"], QApplication.quit)
+        for key in ("copy", "newip", "speed_stop" if self.test_now else "speed"):
+            features.put_in(m, by_key[key])
+        m.addSeparator()
+        box, apart = m.addMenu(T["settings"]), ("language", "help", "quit")
+        for f in found:
+            if f.section == "set" and f.key not in apart:
+                features.put_in(box, f)
+        for key in apart:
+            features.put_in(m, by_key[key])
         return m
+
+    def show_features(self):
+        from .featurewindow import FeatureWindow
+        if not (self._feature_window and self._feature_window.isVisible()):
+            retire(self._feature_window)
+            self._feature_window = FeatureWindow(self)
+            self._feature_window.show()
+        self._feature_window.raise_()
+        self._feature_window.activateWindow()
+
+    def show_ports(self):
+        self.show_flows(FlowsWindow.DOORS)
+
+    def show_image(self):
+        """The plan for an image of the whole system: the one there is, or a new one to fill in"""
+        from .backupwindow import READY
+        self.show_backup(0)
+        page = self._backup_window.plans
+        y = next((y for y, x in enumerate(page.items) if x["what"] == backup.IMAGE), None)
+        if y is not None:
+            page.table.selectRow(y)
+        else:
+            QTimer.singleShot(0, page, lambda: page.ask({**dict(READY)["image"], "name": T["bk_r_image"].split(" (")[0]}))
+
+    def show_help(self):
+        QDesktopServices.openUrl(QUrl(HELP.format("" if T.lang == "en" else "." + T.lang)))
+
+    def leave(self):
+        QApplication.quit()
 
     def set_language(self, code):
         T.set(code)
@@ -3018,6 +2960,9 @@ class Panel(QWidget):
                        self._browser_window, self._safety_window, self._system_window, self._watch_window, self._week_window, self._boost_window, self._alarm_window, self._protect_window, self._backup_window, *self._detail_windows):
             if window:
                 window.close()
+        if self._feature_window and self._feature_window.isVisible():
+            self._feature_window.close()
+            self.show_features()
         self._tooltip()
         self.update()
 
@@ -3068,7 +3013,7 @@ class Panel(QWidget):
         self.cfg.setValue("keep_history", on)
         self.set_guard()
 
-    def show_flows(self):
+    def show_flows(self, tab: int | None = None):
         if not (self._flows_window and self._flows_window.isVisible()):
             retire(self._flows_window)
             self._flows_window = FlowsWindow(self)
@@ -3077,6 +3022,8 @@ class Panel(QWidget):
             self.names.sites.refresh()
             if self.risk_on:
                 self.lists.refresh()
+        if tab is not None:
+            self._flows_window.tabs.setCurrentIndex(tab)
         self._flows_window.raise_()
 
     def show_blocks(self, suggestion=""):
@@ -3212,6 +3159,7 @@ class Panel(QWidget):
 
 class FlowsWindow(QDialog):
     """Live list: which app talks to which server."""
+    DOORS = 4                            # the tab with the open ports
 
     def __init__(self, panel: Panel):
         super().__init__()

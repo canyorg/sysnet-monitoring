@@ -126,11 +126,12 @@ def linux_checks() -> list[Check]:
     if system["firewalld"] == "active" and (zone := run("firewall-cmd", "--get-default-zone").strip()):
         wide = zone == "FedoraWorkstation"
         out.append(Check("zone", 5, MID if wide else GOOD, zone, "sudo firewall-cmd --set-default-zone=public" if wide else ""))
+    shut = block.read_options()["ports"]
     open_ports = [p for p in ai.listening(run("ss", "-tulnpH")) if (p["port"], p["protocol"]) not in USUAL
-                  and not (p["protocol"] == "UDP" and p["port"] > 32767)]
+                  and not (p["protocol"] == "UDP" and p["port"] > 32767) and f"{p['protocol'].lower()}/{p['port']}" not in shut]
     out.append(Check("ports", 10, GOOD if not open_ports else MID,
                      ", ".join(f"{p['port']}/{p['protocol'].lower()}" + (f" {p['app']}" if p["app"] != "system service" else "")
-                               for p in open_ports[:6]), "sudo ss -tulnp" if open_ports else ""))
+                               for p in open_ports[:6]), "sudo ss -tulnp" if open_ports else "", action="ports" if open_ports else ""))
     mode = run("getenforce").strip()
     armor = _read("/sys/module/apparmor/parameters/enabled").strip()
     if mode or armor:

@@ -69,6 +69,28 @@ jobs:
           if grep SysNet /etc/hosts; then exit 1; fi
           if sudo nft list table inet sysnet; then exit 1; fi
           test ! -e /usr/local/libexec/sysnet-block
+      - name: Close ports for real
+        run: |
+          set -o pipefail
+          sudo unshare -n "$(command -v python)" tests/ports_root.py | tee /tmp/ports
+          echo "::notice::$(cat /tmp/ports)"
+          b() { sudo /usr/bin/python3 -I sysnet/block.py "$@"; }
+          b port close tcp/8099 udp/8099
+          sudo nft list table inet sysnet_ports
+          test -e /etc/systemd/system/sysnet-block.service
+          python -c "from sysnet import doors; found = {d.key: d for d in doors.look()[0]}; assert found['tcp/8099'].shut and found['udp/8099'].shut"
+          curl -sm 10 -o /dev/null https://1.1.1.1
+          sudo nft delete table inet sysnet_ports          # as after a restart
+          sudo systemctl start sysnet-block.service
+          sudo nft list table inet sysnet_ports
+          b port open tcp/8099
+          if sudo nft list table inet sysnet_ports | grep "tcp dport"; then exit 1; fi
+          if b port close udp/68; then exit 1; fi
+          if b port close "tcp/1 accept"; then exit 1; fi
+          b reset
+          if sudo nft list tables | grep sysnet; then exit 1; fi
+          test ! -e /usr/local/libexec/sysnet-block
+          test ! -e /etc/systemd/system/sysnet-block.service
       - name: Full view, program block and kill switch for real
         run: |
           b() { sudo /usr/bin/python3 -I sysnet/block.py "$@"; }
@@ -308,6 +330,21 @@ jobs:
           for where in (f.name, os.path.dirname(f.name)):
               begin = time.time(); answer = holders.find(where); print("::notice::file", round(time.time() - begin, 2), "s", answer)
               assert os.getpid() in {h.process.pid for h in answer.found}
+      - name: Close a port for real
+        shell: python
+        run: |
+          import subprocess
+          from sysnet import doors
+          ask = lambda: subprocess.run(["powershell", "-NoProfile", "-Command", "Get-NetFirewallRule -Name 'SysNet-port-*' | ForEach-Object { $f = $_ | Get-NetFirewallPortFilter; \"$($_.Enabled) $($_.Direction) $($_.Action) $($f.Protocol) $($f.LocalPort)\" }"], capture_output=True, text=True).stdout.split("\n")
+          print("firewall on:", doors.firewall_on(), "closed before:", doors.closed())
+          assert not doors.closed()
+          assert doors.set_windows(["tcp/8099", "udp/8099"], True) == (True, "")
+          print("::notice::windows firewall", doors.closed(), ask())
+          assert doors.closed() == {"tcp/8099", "udp/8099"} and "True Inbound Block TCP 8099" in " ".join(ask())
+          found = {d.key: d for d in doors.look()[0]}
+          assert found["tcp/8099"].shut
+          assert doors.set_windows(["tcp/8099"], True) == (True, "") and len(doors.closed()) == 2
+          assert doors.set_windows(["tcp/8099", "udp/8099"], False) == (True, "") and not doors.closed() and "Block" not in " ".join(ask())
       - name: What the watch sees here
         run: python -c "from sysnet import diskhealth, eyes, persist, usb; s = persist.look(); assert s; print('::notice::autostarts', len(s), sorted({e['kind'] for e in s.values()}), 'odd', [e['name'] for e in s.values() if persist.odd(e)], 'usb', usb.devices(), 'eyes', eyes.Eyes().look(), 'disks', diskhealth.drives())"
       - name: Rehearse a break-in for real

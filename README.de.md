@@ -16,6 +16,7 @@
 - [Installation](#installation)
 - [Die ersten fünf Minuten](#die-ersten-fünf-minuten)
 - [Das Panel](#das-panel)
+- [Das Menü: alles finden](#das-menü-alles-finden)
 - [Welches Fenster beantwortet meine Frage?](#welches-fenster-beantwortet-meine-frage)
 - **Netzwerk**
   - [Verbindungen: wer mit wem spricht](#verbindungen-wer-mit-wem-spricht)
@@ -70,7 +71,7 @@
 
 | Bereich | Was du bekommst |
 |---|---|
-| **Netzwerk** | Jede Verbindung mit Programm, Website, Land und Risiko von 1 bis 10 · Verlauf über 90 Tage · Suche nach Beaconing · Latenz und Verlust jeder Verbindung · offene Ports · VPN-Licht, DNS-Leck-Test und Kill-Switch · Speedtest mit Bericht · Einstellungen, die das Internet beschleunigen · wer wie viele Daten bekam · Adressen, Websites und ganze Programme blockieren |
+| **Netzwerk** | Jede Verbindung mit Programm, Website, Land und Risiko von 1 bis 10 · Verlauf über 90 Tage · Suche nach Beaconing · Latenz und Verlust jeder Verbindung · offene Ports, die Programme dahinter und das Schließen · VPN-Licht, DNS-Leck-Test und Kill-Switch · Speedtest mit Bericht · Einstellungen, die das Internet beschleunigen · wer wie viele Daten bekam · Adressen, Websites und ganze Programme blockieren |
 | **Sicherheit** | Bewertung bis 100 mit Abhilfe · was von selbst startet, mit Nummern aus MITRE ATT&CK · wer Kamera und Mikrofon benutzt hat · USB-Verlauf mit Warnung vor falschen Tastaturen · falsche Passwörter und SSH-Anmeldungen · neue Programme · Geräte im Heimnetz · **Alarme bei Zeichen eines Einbruchs**: ferngesteuerte Shells, Befehle von Eindringlingen, Steuerserver, Ports wie 4444 · welches Programm deine Passwortdateien geöffnet hat · Ereignisprotokoll mit Erklärungen · Updates installieren · **Virenschutz**: jeder Download wird zuerst in einem geschlossenen Ordner geprüft, ClamAV oder Defender, VirusTotal mit deinem Schlüssel, Quarantäne, Falle für Erpressungstrojaner · eine **Sandbox**, wenn du willst: ein heruntergeladenes Programm läuft abgeschottet, und du liest, was es getan hat · eigene Alarmregeln · Härtung mit Rückweg · **Backup**, wenn du willst: startfähiges Abbild des ganzen Systems, alle Dateien oder ausgewählte Ordner, auf eine USB-Platte, einen Server oder zu Google Drive, verschlüsselt · **zurück in der Zeit**: das System von gestern, letzter Woche oder letztem Monat mit einem Klick |
 | **System** | Prozesse mit Laufwerksnutzung · Live-Diagramme, die sagen, was den Computer bremst · wer eine Datei benutzt · Temperatur, CPU, RAM und Lüfter als Diagramme von 24 Stunden bis zu einem Jahr, mit den Programmen hinter jedem Punkt · Prozessorgrenze, auch automatisch · Akkuschutz · Zustand der Laufwerke · was den Start bremst |
 | **Überblick** | Wochenübersicht auf einer Seite · auf Wunsch ein KI-Analyst mit deinem eigenen Schlüssel, der das System stündlich benotet und in den Protokollen nach Angriffen sucht |
@@ -97,11 +98,11 @@ bash install.sh
 
 1. **Öffne es einmal bei ausgeschaltetem VPN.** Dann kennt SysNet deinen eigenen Anbieter und erkennt später ein DNS-Leck.
 2. **Stimme der vollständigen Ansicht zu** (Linux). Das kostet einmal dein Passwort, danach hat jede Verbindung einen Namen.
-3. **Öffne Menü → Sicherheit** und behebe, was rot ist.
+3. **Öffne Menü → Sicherheitsbewertung** und behebe, was rot ist.
 4. **Schalte das VPN ein** und sieh nach, ob das Licht grün wird.
 5. **Lass es laufen.** Diagramme, Verlauf und die Liste bekannter Programme füllen sich von selbst. Die Sicherheitsüberwachung lernt beim ersten Blick nur.
 6. **Installiere den Virenscanner** (Linux): Menü → **Virenschutz** → **ClamAV installieren**. Wer auch VirusTotal will, trägt dort unter **Einstellungen** einen kostenlosen Schlüssel ein.
-7. **Lege einen Backup-Plan an**: Menü → **Backup** → **Neuer Plan**. Ohne ihn wird nichts gesichert.
+7. **Lege einen Backup-Plan an**: Menü → **Dateien sichern** → **Neuer Plan**. Ohne ihn wird nichts gesichert.
 
 ## Das Panel
 
@@ -112,7 +113,7 @@ bash install.sh
 | 1 | Deine öffentliche IP-Adresse, wie Websites sie sehen | Kopiert sie |
 | 2 | ↻ Neue IP | Startet deinen Shell-Alias `newip`, sonst den Befehl von NordVPN oder Mullvad. Anderer Befehl: **Einstellungen** → **Befehl für neue IP** |
 | 3 | Roboter | Öffnet das KI-Fenster |
-| 4 | **Menü** | Alle Funktionen. Ein Rechtsklick irgendwo auf das Fenster tut dasselbe. |
+| 4 | **Menü** | Öffnet [alle Funktionen](#das-menü-alles-finden) auf einer Seite, mit Suche. Ein Rechtsklick irgendwo auf das Panel zeigt dasselbe als kleines Menü. |
 | 5 | VPN-Licht: grün an, rot aus, mit Ring bei eingeschaltetem Kill-Switch | |
 | 6 | Kleiner Pfeil | Zeigt oder verbirgt die Einzelheiten |
 | 7 | Letzter Speedtest | Startet einen (etwa 17 Sekunden), ein zweiter Klick bricht ab |
@@ -124,52 +125,62 @@ bash install.sh
 
 Die übrigen Zeilen: **Ort** und **ISP** sind das, was Websites sehen, mit VPN also dessen Netz. **DNS** ist der eingestellte Server, **Test** sagt, wer wirklich antwortet. **Daten** ist der Verbrauch von heute und diesem Monat.
 
-Zieh das Fenster mit der Maus, um es zu verschieben. Bevor du deinen Bildschirm teilst: Menü → **IP verbergen**. Sprache, Meldungen und Start bei der Anmeldung stehen auch im Menü.
+Zieh das Fenster mit der Maus, um es zu verschieben. Bevor du deinen Bildschirm teilst: Menü → **Meine IP verbergen**. Sprache, Meldungen und Start bei der Anmeldung stehen auch im Menü.
+
+## Das Menü: alles finden
+
+![Alle Funktionen auf einer Seite](assets/features.de.png)
+
+Klick im Panel auf **Menü**. Alles, was SysNet kann, steht nach Themen auf einer Seite, jeweils mit einem Satz dazu, was es tut. **Ein Klick öffnet es an der richtigen Stelle.** Ganz oben steht, was am meisten gesucht wird: offene Ports, das Systemabbild, die Rückkehr zu gestern, der Virenschutz, die Sicherheitsbewertung und die Prozesse.
+
+**Tippe, was du suchst.** Die Suche kennt auch andere Wörter: „iso“ findet das Systemabbild, „Webcam“ die Kamera, „hash“ die Einstellungen von VirusTotal. Enter öffnet den ersten Treffer. Schalter wie den Kill Switch bedienst du gleich dort, und die Einstellungen stehen unten auf derselben Seite.
+
+![Die Suche](assets/search.de.png)
 
 ## Welches Fenster beantwortet meine Frage?
 
 | Du willst wissen … | Öffne |
 |---|---|
 | Ist mein VPN an, gibt es ein DNS-Leck? | Das Panel: VPN-Licht und **Test** |
-| Welches Programm spricht gerade mit wem? | **Verbindungen** → **Jetzt** |
-| Was war gestern Nacht um 3 Uhr los? | **Verbindungen** → **Verlauf** |
-| Meldet sich Schadsoftware regelmäßig nach Hause? | **Verbindungen** → **Regelmäßig (Beaconing)** |
-| Hat sich etwas in den Autostart gesetzt? | **Sicherheitsüberwachung** |
-| Wer hat Kamera oder Mikrofon benutzt? | **Sicherheitsüberwachung** → **Kamera und Mikrofon** |
-| War ein fremdes USB-Gerät da? | **Sicherheitsüberwachung** → **USB** |
-| Rät jemand mein Passwort? | **Sicherheitsüberwachung** → **Anmeldungen** |
-| Ist jemand eingebrochen? | **Alarme und Protokolle** → **Alarme** |
-| Welches Programm liest meine gespeicherten Passwörter? | **Alarme und Protokolle** → **Zugriffe** |
-| Was steht in den Protokollen des Systems, und was heißt es? | **Alarme und Protokolle** → **Ereignisprotokoll** |
-| Fehlen Sicherheitsupdates? | **Sicherheit** → **Updates** |
-| Ist die Datei sauber, die ich geladen habe? | **Virenschutz** → **Dateien** |
+| Welches Programm spricht gerade mit wem? | **Verbindungen jetzt** |
+| Was war gestern Nacht um 3 Uhr los? | **Verbindungsverlauf** |
+| Meldet sich Schadsoftware regelmäßig nach Hause? | **Regelmäßige Verbindungen** |
+| Hat sich etwas in den Autostart gesetzt? | **Was von selbst startet** |
+| Wer hat Kamera oder Mikrofon benutzt? | **Kamera und Mikrofon** |
+| War ein fremdes USB-Gerät da? | **USB-Geräte** |
+| Rät jemand mein Passwort? | **Anmeldungen** |
+| Ist jemand eingebrochen? | **Alarme** |
+| Welches Programm liest meine gespeicherten Passwörter? | **Zugriff auf Geheimes** |
+| Was steht in den Protokollen des Systems, und was heißt es? | **Ereignisprotokoll** |
+| Fehlen Sicherheitsupdates? | **Updates** |
+| Ist die Datei sauber, die ich geladen habe? | **Virenschutz** |
 | Was tut dieses Programm, wenn es läuft? | **Virenschutz** → **In der Sandbox ausführen** |
-| Ist Schadsoftware auf meinem Computer? | **Virenschutz** → **Scan** |
-| Sag mir Bescheid, wenn dies oder das passiert | **Alarme und Protokolle** → **Meine Regeln** |
-| Welche Türen könnte ich noch schließen? | **Sicherheit** → **Härtung** |
-| Wie bekomme ich nach einem Unglück meine Dateien zurück? | **Backup** |
-| Ein Update hat das System zerstört, wie komme ich zurück zu gestern? | **Backup** → **Zurück zu gestern** |
-| Wie gut bin ich geschützt? | **Sicherheit** |
+| Ist Schadsoftware auf meinem Computer? | **Nach Viren suchen** |
+| Sag mir Bescheid, wenn dies oder das passiert | **Meine Regeln** |
+| Welche Türen könnte ich noch schließen? | **Härten** |
+| Wie bekomme ich nach einem Unglück meine Dateien zurück? | **Dateien zurückholen** |
+| Ein Update hat das System zerstört, wie komme ich zurück zu gestern? | **Zurück zu gestern** |
+| Wie gut bin ich geschützt? | **Sicherheitsbewertung** |
 | Wer ist in meinem Heimnetz? | Die Zeile **LAN** |
 | Was hat mein Datenvolumen verbraucht? | **Verkehrsbericht** |
 | Warum ist das Internet langsam? | **Verbindungsbericht** und **Tempobericht** |
 | Wie wird das Internet schneller? | **Internet beschleunigen** |
-| Warum ist der Computer gerade langsam? | **System und Prozesse** → **Live** |
-| Welches Programm belastet das Laufwerk? | **System und Prozesse** → **Live** oder die Spalten **Lesen** und **Schreiben** |
-| Welche Programme erreichen andere im Netz? | **Verbindungen** → **Offene Ports** |
-| Warum lässt sich die Datei nicht löschen, der USB-Stick nicht entfernen? | **System und Prozesse** → **Dateisuche** |
-| Was hat ihn um 15 Uhr erhitzt? | **System und Prozesse** → **Temperatur**, dann auf den Punkt klicken |
-| Wie wird er kühler und leiser? | **System und Prozesse** → **Energie** |
-| Fällt mein Laufwerk aus oder wird es voll? | **System und Prozesse** → **Laufwerke** |
-| Warum startet der Computer langsam? | **System und Prozesse** → **Start** |
+| Warum ist der Computer gerade langsam? | **Live-Ansicht** |
+| Welches Programm belastet das Laufwerk? | **Live-Ansicht** oder die Spalten **Lesen** und **Schreiben** |
+| Welche Programme erreichen andere im Netz? | **Offene Ports** |
+| Warum lässt sich die Datei nicht löschen, der USB-Stick nicht entfernen? | **Wer benutzt diese Datei?** |
+| Was hat ihn um 15 Uhr erhitzt? | **Temperatur**, dann auf den Punkt klicken |
+| Wie wird er kühler und leiser? | **Energie und Akku** |
+| Fällt mein Laufwerk aus oder wird es voll? | **Laufwerke** |
+| Warum startet der Computer langsam? | **Systemstart** |
 | Was war diese Woche los? | **Wochenübersicht** |
 | Was bedeutet das alles für mich? | Der Roboter: **Mit KI verbinden** |
 
 **Der Computer verhält sich seltsam, was nun?**
 
-1. **Alarme und Protokolle** → **Alarme**: Ist dort etwas rot? Jeder Alarm sagt auch, was es außer einem Angriff sein könnte.
-2. **Sicherheitsüberwachung** → **Startet von selbst**: Ist dort etwas neu oder auffällig?
-3. **Verbindungen** → **Jetzt**: Rote Zeilen stehen oben. Doppelklick auf das, was du nicht kennst.
+1. **Alarme**: Ist dort etwas rot? Jeder Alarm sagt auch, was es außer einem Angriff sein könnte.
+2. **Was von selbst startet**: Ist dort etwas neu oder auffällig?
+3. **Verbindungen jetzt**: Rote Zeilen stehen oben. Doppelklick auf das, was du nicht kennst.
 4. **Regelmäßig (Beaconing)**: „Verdächtig“ zusammen mit „gehört zu keinem installierten Paket“ ist das stärkste Zeichen.
 5. Rechtsklick → **Programm sperren**. Das stoppt es sofort und löscht nichts (Linux).
 6. Unsicher? Lass die KI nachsehen oder speichere den Verlauf als JSON und zeig ihn jemandem, der sich auskennt.
@@ -186,7 +197,7 @@ Zieh das Fenster mit der Maus, um es zu verschieben. Bevor du deinen Bildschirm 
 
 **Wofür ist das gut?** Du siehst, wer deine Daten bekommt, findest ein unbekanntes Programm und prüfst, ob wirklich alles durch das VPN geht.
 
-**So benutzt du es.** Klick auf die Zeile ↓ oder ↑ oder Menü → **Verbindungen**. Ein **Doppelklick** zeigt „Was ist das?“: Datei, Paket, Dienst, Benutzer und den Befehl zum Nachprüfen. Zum Blockieren **Rechtsklick**.
+**So benutzt du es.** Klick auf die Zeile ↓ oder ↑ oder Menü → **Verbindungen jetzt**. Ein **Doppelklick** zeigt „Was ist das?“: Datei, Paket, Dienst, Benutzer und den Befehl zum Nachprüfen. Zum Blockieren **Rechtsklick**.
 
 ![Fenster „Was ist das?“](assets/details.de.png)
 
@@ -234,11 +245,24 @@ Mail, Chat, Push-Nachrichten und Updates sind auch regelmäßig; ein Takt allein
 
 ![Offene Ports](assets/ports.de.png)
 
-**Was ist das?** Eine Liste der Programme, die auf Verbindungen von anderen warten, und wer sie erreicht: das Netzwerk oder nur dieser Computer.
+**Was ist das?** Eine Liste der Programme, die auf Verbindungen von anderen warten, welchen Port jedes benutzt und wer es erreicht: das Netzwerk oder nur dieser Computer.
 
-**Wofür ist das gut?** Jeder zum Netz offene Port ist eine Tür für Angreifer. Hier siehst du Türen, die du nicht brauchst.
+**Wofür ist das gut?** Jeder zum Netz offene Port ist eine Tür für Angreifer. Hier siehst du Türen, die du nicht brauchst, und schließt sie.
 
-**So benutzt du es.** **Verbindungen** → **Offene Ports**. Grün heißt nur dieser Computer, Gelb das Netzwerk, Rot ein Dienst, der oft kein Passwort verlangt, etwa Redis oder MongoDB. Ein Doppelklick zeigt, welches Programm es ist. Deine Firewall kann einen Port nach außen trotzdem schließen; SysNet zeigt, was die Programme anbieten.
+**So benutzt du es.** Menü → **Offene Ports**. Grün heißt nur dieser Computer, Gelb das Netzwerk, Rot ein Dienst, der oft kein Passwort verlangt, etwa Redis oder MongoDB, und Blau von dir geschlossen. Wähl eine Zeile: Unter der Tabelle stehen das Programm, seine Prozessnummer, seine Datei und sein Dienst.
+
+| Knopf | Was er tut |
+|---|---|
+| **Port schließen** | Niemand sonst erreicht den Port mehr, Verbindungen von außen enden sofort. Das Programm läuft weiter, und dieser Computer selbst kann den Port noch nutzen. Er bleibt auch nach einem Neustart zu. |
+| **Port wieder öffnen** | Nimmt das zurück. Geschlossene Ports bleiben in der Liste, auch wenn sie kein Programm benutzt. So findest du sie wieder. |
+| **Programm beenden** | Beendet das Programm, das den Port hält. Dienste des Systems starten oft von selbst neu; SysNet sagt dir das, und dann ist das Schließen des Ports der sicherere Weg. |
+| **Was ist das?** | Datei, Paket, Hersteller und was das Programm ist |
+
+- **Linux:** eine eigene Tabelle in der Firewall (nftables), die auch vor Ports steht, die Docker oder Podman freigeben. Dein Passwort ist nötig. Für andere sieht der Port aus, als wäre dort nichts.
+- **Windows:** eine Regel in der Windows-Firewall. Windows fragt nach dem Administrator. Ist die Windows-Firewall aus, hat sie keine Wirkung; SysNet sagt es vorher. Öffne deine Ports wieder, bevor du SysNet löschst, sonst bleiben die Regeln.
+- **Port 22 (SSH) und Remotedesktop:** SysNet warnt zuerst, denn wer aus der Ferne an dem Computer arbeitet, sperrt sich aus.
+- Der Port, über den dein Computer seine Adresse bekommt (DHCP), lässt sich nicht schließen.
+- Die Firewall deines Systems schließt einen Port nach außen vielleicht schon. SysNet zeigt, was die Programme anbieten und was du mit SysNet geschlossen hast, nicht die Regeln anderer Firewalls.
 
 ## Risikowert
 
@@ -260,7 +284,7 @@ Mail, Chat, Push-Nachrichten und Updates sind auch regelmäßig; ein Takt allein
 
 **Wofür ist das gut?** Jede Zeile bekommt einen Namen. Ohne sie bleiben manche Systemdienste vage, und das beunruhigt grundlos. Auch QUIC (YouTube, Google) wird dann pro Adresse gezählt. Außerdem bemerkt SysNet so auch Befehle, die nur einen Wimpernschlag dauern, und wer deine Passwortdateien öffnet.
 
-**So benutzt du es.** SysNet fragt beim ersten Start; gib dein Passwort **einmal** ein. Später ändern: Menü → **Vollständige Ansicht**. Das Fenster selbst läuft nie als Root. Das tut ein kleiner Dienst, der nur dir antwortet und keine Befehle annimmt.
+**So benutzt du es.** SysNet fragt beim ersten Start; gib dein Passwort **einmal** ein. Später ändern: Menü → **Volle Sicht**. Das Fenster selbst läuft nie als Root. Das tut ein kleiner Dienst, der nur dir antwortet und keine Befehle annimmt.
 
 ## Adressen, Websites und Programme blockieren
 
@@ -284,7 +308,7 @@ Mail, Chat, Push-Nachrichten und Updates sind auch regelmäßig; ein Takt allein
 
 **Wofür ist das gut?** Wer antwortet, sieht jede Website, die du aufrufst. Antwortet dein eigener Anbieter, obwohl das VPN an ist, heißt das **DNS-Leck**.
 
-**So benutzt du es.** Beides läuft von selbst. Menü → **DNS-Test starten** beginnt sofort.
+**So benutzt du es.** Beides läuft von selbst. Menü → **DNS-Test** beginnt sofort.
 
 | Ergebnis | Bedeutung |
 |---|---|
@@ -309,7 +333,7 @@ Ist ein Ergebnis niedrig, misst SysNet drei Minuten später noch einmal und meld
 
 <details><summary><b>Einzelheiten</b></summary>
 
-- Der automatische Test wartet, bis niemand die Leitung nutzt, und überspringt getaktete Verbindungen. Abstand oder aus: **Einstellungen** → **Automatischer Speedtest**.
+- Der automatische Test wartet, bis niemand die Leitung nutzt, und überspringt getaktete Verbindungen. Abstand oder aus: **Einstellungen** → **Automatischer Test**.
 - **Unter Last** ist der Ping bei ausgelasteter Leitung. Liegt er deutlich höher als sonst, ruckeln Anrufe und Spiele, sobald jemand etwas herunterlädt (Bufferbloat).
 - Ohne Vertragstempo heißt „niedrig“ weniger als die Hälfte deines üblichen Tempos, verglichen nur mit gleichartigen Tests.
 - Ein Test bei 100 Mbit/s braucht etwa 100 MB Download plus den Upload, nie viel mehr als 750 MB. Wähl bei begrenztem Volumen einen längeren Abstand.
@@ -393,7 +417,7 @@ Die Einstellungen bleiben nach einem Neustart. Unter Windows sind es zwei: WLAN-
 
 **Wofür ist das gut?** Um zu sehen, was fehlt, und es zu beheben.
 
-**So benutzt du es.** Menü → **Sicherheit**. Wähl eine Zeile, um zu lesen, warum sie wichtig ist und was zu tun ist. Manches erledigt SysNet mit **Jetzt beheben** selbst. Gezählt wird nur, was lesbar ist, und viele Punkte sind keine Garantie.
+**So benutzt du es.** Menü → **Sicherheitsbewertung**. Wähl eine Zeile, um zu lesen, warum sie wichtig ist und was zu tun ist. Manches erledigt SysNet mit **Jetzt beheben** selbst. Gezählt wird nur, was lesbar ist, und viele Punkte sind keine Garantie.
 
 ## Kill-Switch
 
@@ -411,7 +435,7 @@ Die Einstellungen bleiben nach einem Neustart. Unter Windows sind es zwei: WLAN-
 
 **Wofür ist das gut?** Um zu bemerken, wenn etwas Neues online geht.
 
-**So benutzt du es.** SysNet lernt einen Tag lang und meldet danach jedes neue Programm. Die Liste steht unter **Sicherheit** → **Programme**. „Kein Paket“ kann etwas sein, das du selbst geladen hast; kennst du es nicht, sieh genauer hin.
+**So benutzt du es.** SysNet lernt einen Tag lang und meldet danach jedes neue Programm. Die Liste steht unter **Programme im Internet**. „Kein Paket“ kann etwas sein, das du selbst geladen hast; kennst du es nicht, sieh genauer hin.
 
 ## Heimnetz
 
@@ -425,7 +449,7 @@ Die Einstellungen bleiben nach einem Neustart. Unter Windows sind es zwei: WLAN-
 
 ## Sicherheitsüberwachung: Autostarts, Kamera, USB, Anmeldungen
 
-Menü → **Sicherheitsüberwachung**. Vier Listen, die festhalten, was Angreifer hinterlassen. **Der erste Blick lernt nur, danach wird Neues gemeldet.** Jede Liste hat ihren eigenen Schalter für Meldungen.
+Menü → **Was von selbst startet**, **Kamera und Mikrofon**, **USB-Geräte** oder **Anmeldungen**. Vier Listen, die festhalten, was Angreifer hinterlassen. **Der erste Blick lernt nur, danach wird Neues gemeldet.** Jede Liste hat ihren eigenen Schalter für Meldungen.
 
 ### Startet von selbst
 
@@ -476,7 +500,7 @@ Was zu einem installierten Paket gehört, löst keine Meldung aus, es sei denn, 
 1. Sobald er vollständig ist, kommt er in einen geschlossenen Ordner. Dort kann ihn niemand starten.
 2. SysNet untersucht ihn in einem eigenen Prozess, unter Linux mit bubblewrap sogar in einem Raum ohne Netz und ohne deine Dateien. Es achtet auf falsche Endungen (`rechnung.pdf.exe`), gepackten Code, Makros, Befehle von Angreifern, Programme in Archiven und vieles mehr.
 3. Der Virenscanner und die Liste bekannter Schadsoftware urteilen.
-4. VirusTotal wird mit dem Fingerabdruck der Datei gefragt. Kennt sie dort niemand und hast du es erlaubt, werden Programme, Skripte und Archive bis 100 MB hochgeladen, und VirusTotal lässt sie in eigenen Sandboxen laufen.
+4. VirusTotal wird mit dem Fingerabdruck der Datei gefragt. Kennt sie dort niemand und hast du es erlaubt, werden Programme, Skripte und Archive mit Programmen bis 100 MB hochgeladen, und VirusTotal lässt sie in eigenen Sandboxen laufen. Dokumente brauchen eine eigene Erlaubnis, und mit **Nur den Hash senden** wird nie etwas hochgeladen.
 5. Wenn du es eingeschaltet hast, läuft das Programm beobachtet in der [Sandbox](#sandbox-was-tut-ein-programm-wenn-es-läuft) dieses Rechners.
 6. **Sauber:** Er kommt unter seinem alten Namen zurück zu den Downloads, und du bekommst eine Meldung. **Verdächtig:** Er wartet auf deine Entscheidung. **Schadsoftware:** Quarantäne.
 
@@ -498,7 +522,16 @@ Was zu einem installierten Paket gehört, löst keine Meldung aus, es sei denn, 
 
 - Du brauchst ein kostenloses Konto bei [virustotal.com](https://www.virustotal.com/gui/my-apikey). Der kostenlose Schlüssel ist für private Nutzung und erlaubt 4 Fragen pro Minute und 500 am Tag; daran hält sich SysNet.
 - Der Schlüssel liegt im Schlüsselbund deines Desktops oder in einer Datei, die nur du lesen kannst.
-- **Was du hochlädst, können andere sehen:** VirusTotal teilt Dateien mit seinen Partnern. Unter **Einstellungen** gibt es drei eigene Schalter: mit dem Fingerabdruck fragen, Programme hochladen, Dokumente hochladen. Dokumente sind aus, bis du sie einschaltest. Der Dateiname wird nie mitgeschickt.
+- **Zuerst wird nur der Fingerabdruck gesendet**, eine aus der Datei berechnete Zahl (der SHA-256-Hash). Daraus lässt sich die Datei nicht zurückgewinnen. Für die meisten bekannten Programme genügt das.
+- **Was du hochlädst, können andere sehen:** VirusTotal teilt Dateien mit seinen Partnern. Der Dateiname wird nie mitgeschickt. Vier Schalter unter Menü → **VirusTotal** entscheiden:
+
+| Schalter | Am Anfang | Was er tut |
+|---|---|---|
+| **VirusTotal nach neuen Dateien fragen** | an, sobald ein Schlüssel da ist | Sendet den Hash |
+| **Nur den Hash senden, nie die Datei** | aus | Solange er an ist, wird keine Datei hochgeladen, auch keine verdächtige. Die beiden Schalter darunter sind dann ohne Wirkung. |
+| **Unbekannte Programme, Skripte und Archive hochladen** | an | Dateien, die dort niemand kennt. Ein Archiv nur, wenn Programme und keine Dokumente darin sind. |
+| **Auch Dokumente und andere Archive hochladen** | aus | Dokumente, Bilder, Archive damit oder solche, in die man nicht hineinsehen kann. Ohne ihn verlässt nicht einmal ein verdächtiges Dokument den Computer. |
+
 - Ohne Schlüssel zeigt **Bei VirusTotal öffnen** die Seite der Datei im Browser.
 
 </details>
@@ -521,7 +554,7 @@ Was zu einem installierten Paket gehört, löst keine Meldung aus, es sei denn, 
 
 **Wozu?** Virenscanner erkennen Dateien, die sie kennen. Die Sandbox sieht nach, was ein Programm **tut**: Öffnet es eine Reverse Shell, legt es andere Dateien an, greift es nach deinen Passwörtern?
 
-**Wie benutze ich es?** Am Anfang ist es aus. Menü → **Virenschutz** → **Einstellungen** → **Heruntergeladene Programme zuerst in der Sandbox ausführen**. Fehlt `bubblewrap` oder `strace`, installiert SysNet es mit einem Knopf. Danach wird jedes heruntergeladene Programm bis zu 45 Sekunden beobachtet, bevor du es bekommst. Für eine einzelne Datei: im Reiter **Dateien** auswählen und **In der Sandbox ausführen** drücken.
+**Wie benutze ich es?** Am Anfang ist es aus. Menü → **Sandbox** → **Heruntergeladene Programme zuerst in der Sandbox ausführen**. Fehlt `bubblewrap` oder `strace`, installiert SysNet es mit einem Knopf. Danach wird jedes heruntergeladene Programm bis zu 45 Sekunden beobachtet, bevor du es bekommst. Für eine einzelne Datei: im Reiter **Dateien** auswählen und **In der Sandbox ausführen** drücken.
 
 | Was das Programm dort sieht | Was es wirklich ist |
 |---|---|
@@ -563,7 +596,7 @@ Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest
 
 **Wofür ist das gut?** Um von einem Einbruch zu erfahren, während er geschieht, und nicht Wochen später.
 
-**So benutzt du es.** Es läuft von selbst. Menü → **Alarme und Protokolle**. Ein roter oder gelber Punkt am Menüknopf heißt, dass es etwas Neues gibt. Wähle eine Zeile, um zu lesen, was sie bedeutet, was es außer einem Angriff sein könnte und welches Programm es gestartet hat. **Kenne ich** lässt dasselbe künftig schweigen. **Adresse blockieren** kappt die Verbindung (Linux).
+**So benutzt du es.** Es läuft von selbst. Menü → **Alarme**. Ein roter oder gelber Punkt am Menüknopf heißt, dass es etwas Neues gibt. Wähle eine Zeile, um zu lesen, was sie bedeutet, was es außer einem Angriff sein könnte und welches Programm es gestartet hat. **Kenne ich** lässt dasselbe künftig schweigen. **Adresse blockieren** kappt die Verbindung (Linux).
 
 | Es warnt vor | Beispiele |
 |---|---|
@@ -596,7 +629,7 @@ Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest
 
 **Wofür ist das gut?** „Warum liest dieses Programm meine Browser-Passwörter?“
 
-**So benutzt du es.** **Alarme und Protokolle** → **Zugriffe**. Ungewöhnliches steht oben. SysNet achtet auf Browser-Passwörter und -Anmeldungen, SSH- und GPG-Schlüssel, Passwortspeicher, Zugänge zu Cloud und Git, Krypto-Wallets und `/etc/shadow`. Es sieht, dass eine Datei geöffnet wurde, nie, was darin steht. Unter Linux mit vollständiger Ansicht; Windows verrät normalen Benutzern nicht, wer eine Datei öffnet.
+**So benutzt du es.** **Zugriff auf Geheimes**. Ungewöhnliches steht oben. SysNet achtet auf Browser-Passwörter und -Anmeldungen, SSH- und GPG-Schlüssel, Passwortspeicher, Zugänge zu Cloud und Git, Krypto-Wallets und `/etc/shadow`. Es sieht, dass eine Datei geöffnet wurde, nie, was darin steht. Unter Linux mit vollständiger Ansicht; Windows verrät normalen Benutzern nicht, wer eine Datei öffnet.
 
 ## Ereignisprotokoll
 
@@ -606,7 +639,7 @@ Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest
 
 **Wofür ist das gut?** Um herauszufinden, warum etwas nicht funktioniert, und um falsche Passwörter, neue Benutzer, neue Dienste, gelöschte Protokolle oder Funde von Microsoft Defender zu sehen.
 
-**So benutzt du es.** **Alarme und Protokolle** → **Ereignisprotokoll**. Wähle Sicherheit, Fehler, Warnungen oder alles und den Zeitraum. Rund 30 Arten von Einträgen werden in einfachen Worten erklärt; gelbe können die Spur eines Angriffs sein. **Als Datei speichern** schreibt eine CSV. Unter Windows braucht das Protokoll „Security“ einen Administrator. Links wählst du wie in der Ereignisanzeige einen Teil des Protokolls: Sicherheit, Kernel, Dienste, Updates, Netzwerk, Fernzugriff und mehr. **Alarm, wenn das passiert…** macht aus dem gewählten Eintrag eine Regel.
+**So benutzt du es.** **Ereignisprotokoll**. Wähle Sicherheit, Fehler, Warnungen oder alles und den Zeitraum. Rund 30 Arten von Einträgen werden in einfachen Worten erklärt; gelbe können die Spur eines Angriffs sein. **Als Datei speichern** schreibt eine CSV. Unter Windows braucht das Protokoll „Security“ einen Administrator. Links wählst du wie in der Ereignisanzeige einen Teil des Protokolls: Sicherheit, Kernel, Dienste, Updates, Netzwerk, Fernzugriff und mehr. **Alarm, wenn das passiert…** macht aus dem gewählten Eintrag eine Regel.
 
 ## Eigene Alarmregeln
 
@@ -616,7 +649,7 @@ Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest
 
 **Wofür ist das gut?** Um zu erfahren, was dir wichtig ist, und nicht nur, was SysNet kennt.
 
-**So benutzt du es.** **Alarme und Protokolle** → **Meine Regeln** → **Neue Regel…** oder **Fertige Regeln…**. Wähle das Ereignis, sag, was darin vorkommen soll und wie ernst es ist. `*` steht für alles, `|` für „oder“.
+**So benutzt du es.** **Meine Regeln** → **Neue Regel…** oder **Fertige Regeln…**. Wähle das Ereignis, sag, was darin vorkommen soll und wie ernst es ist. `*` steht für alles, `|` für „oder“.
 
 | Ereignis | Beispiel |
 |---|---|
@@ -639,7 +672,7 @@ Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest
 
 **Wofür ist das gut?** Die meisten Angriffe nutzen Lücken, die ein Update längst geschlossen hat.
 
-**So benutzt du es.** **Sicherheit** → **Updates**. SysNet schaut einmal am Tag nach und meldet sich, wenn Sicherheitsupdates warten. **Alle installieren** oder **Nur Sicherheit** (Fedora) fragt nach deinem Passwort und startet `dnf` oder `apt`; es läuft weiter, auch wenn du SysNet schließt. Unter Windows installiert es Programme mit `winget`; für Windows selbst öffnet es Windows Update. Ohne deinen Klick wird nichts installiert. Ein neues SysNet wird nur gemeldet, mit Link zur Download-Seite.
+**So benutzt du es.** **Updates**. SysNet schaut einmal am Tag nach und meldet sich, wenn Sicherheitsupdates warten. **Alle installieren** oder **Nur Sicherheit** (Fedora) fragt nach deinem Passwort und startet `dnf` oder `apt`; es läuft weiter, auch wenn du SysNet schließt. Unter Windows installiert es Programme mit `winget`; für Windows selbst öffnet es Windows Update. Ohne deinen Klick wird nichts installiert. Ein neues SysNet wird nur gemeldet, mit Link zur Download-Seite.
 
 ## Härtung
 
@@ -649,7 +682,7 @@ Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest
 
 **Wofür ist das gut?** Um einen Angriff zu erschweren, bevor es einen gibt.
 
-**So benutzt du es.** **Sicherheit** → **Härtung**. Jeder Punkt sagt, wofür er gut ist und was danach nicht mehr gehen könnte. Hake ihn an und drücke **Anwenden**. Ohne Haken kommt der alte Stand zurück. Was deine Entscheidung braucht, etwa SSH ohne Passwörter, gibt es als Befehl zum Kopieren.
+**So benutzt du es.** **Härten**. Jeder Punkt sagt, wofür er gut ist und was danach nicht mehr gehen könnte. Hake ihn an und drücke **Anwenden**. Ohne Haken kommt der alte Stand zurück. Was deine Entscheidung braucht, etwa SSH ohne Passwörter, gibt es als Befehl zum Kopieren.
 
 - **Linux:** Geheimnisse des Kernels, eBPF, Lesen fremden Speichers, Tricks mit Links, umgeleiteter Verkehr, Rechte deines persönlichen Ordners und deiner Schlüssel, SSH, automatische Updates, unnötige Dienste, Fehler des Prozessors, automatische Anmeldung, DNS, USBGuard.
 - **Windows:** Benutzerkontensteuerung, SMB 1, Remotedesktop, Autorun, LLMNR, Schutz gespeicherter Passwörter, Speicherintegrität, PowerShell-Protokoll, Firewall, SmartScreen, Dateiendungen. Windows fragt vor jeder Änderung für den ganzen Computer.
@@ -662,7 +695,7 @@ Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest
 
 **Wozu?** Gegen eine defekte Platte, einen gestohlenen Laptop, Erpressungstrojaner und den eigenen falschen Klick.
 
-**So geht es.** Menü → **Backup** → **Neuer Plan**. Der Haken vor einem Plan schaltet ihn ein und aus.
+**So geht es.** Menü → **Dateien sichern** → **Neuer Plan**. Der Haken vor einem Plan schaltet ihn ein und aus.
 
 ![Backup-Plan](assets/backup-plan.de.png)
 
@@ -736,7 +769,7 @@ Ohne Verschlüsselung enthält die ISO alles, was das System weiß, auch Passwor
 
 **Wozu?** Ein Update, ein Treiber oder ein falscher Download hat etwas zerstört, oder es wurde Schadsoftware gefunden, die sich vor Tagen eingenistet hat.
 
-**So geht es.** Menü → **Backup** → **Zurück zu gestern** → **Einschalten**. Wenn du es brauchst: Tag wählen, **Zu diesem Tag zurück**, neu starten. Das dauert so lange wie ein Neustart.
+**So geht es.** Menü → **Zurück zu gestern** → **Einschalten**. Wenn du es brauchst: Tag wählen, **Zu diesem Tag zurück**, neu starten. Das dauert so lange wie ein Neustart.
 
 | | |
 |---|---|
@@ -751,7 +784,7 @@ Ohne Verschlüsselung enthält die ISO alles, was das System weiß, auch Passwor
 <details><summary><b>Was es nicht kann</b></summary>
 
 - **Es ist kein Backup.** Alles liegt auf derselben Platte. Geht sie kaputt oder löscht es ein Angreifer mit Root-Rechten, ist es weg. Behalte deine Backups.
-- **Schadsoftware kann auch in `/home` sitzen,** etwa im Autostart deines Desktops. Das Zurückgehen ändert daran nichts. Sieh danach in der **Sicherheitsüberwachung** → **Startet von selbst** nach, und hol im Zweifel deine Dateien von vor diesem Tag aus dem Backup.
+- **Schadsoftware kann auch in `/home` sitzen,** etwa im Autostart deines Desktops. Das Zurückgehen ändert daran nichts. Sieh danach in der **Was von selbst startet** nach, und hol im Zweifel deine Dateien von vor diesem Tag aus dem Backup.
 - **Braucht btrfs mit Volumes,** so wie Fedora es einrichtet. Systeme mit Snapper (openSUSE) haben schon etwas Ähnliches und werden nicht angefasst.
 - **So wird es getestet:** Auf GitHub bekommt ein echtes Fedora einen neuen Kernel, verliert den alten, wird absichtlich zerstört, geht zurück und muss laufen wie vorher, auch über das Startmenü ([Test](tests/snap_vm.py)).
 
@@ -761,7 +794,7 @@ Ohne Verschlüsselung enthält die ISO alles, was das System weiß, auch Passwor
 
 # System
 
-Menü → **System und Prozesse** oder Klick auf die Zeile **Sys**.
+Menü → **Prozesse** oder Klick auf die Zeile **Sys**.
 
 ## Prozesse und Live-Ansicht
 
@@ -912,16 +945,16 @@ Ganz oben stehen eine **Note** von 0 bis 100 mit Begründung, die Antwort auf di
 
 | Wann | Schalter |
 |---|---|
-| Das VPN ist länger als 8 Sekunden ausgefallen, und wenn es wieder da ist | **Einstellungen** → **Bei VPN-Ausfall melden** |
+| Das VPN ist länger als 8 Sekunden ausgefallen, und wenn es wieder da ist | **Einstellungen** → **Melden, wenn das VPN abbricht** |
 | Verbindung zu einer gefährlichen Adresse | **Einstellungen** → **Vor riskanten Adressen warnen** |
 | Ein Programm geht zum ersten Mal online | **Einstellungen** → **Neue Programme melden** |
-| Ein neues Gerät im Heimnetz | **Sicherheit** → **Heimnetz** |
-| Das Internet ist langsamer als sonst | **Einstellungen** → **Automatischer Speedtest** |
+| Ein neues Gerät im Heimnetz | **Geräte in meinem Netz** |
+| Das Internet ist langsamer als sonst | **Einstellungen** → **Automatischer Test** |
 | Der Prozessor ist zu heiß | **Einstellungen** → **Temperaturalarm** |
-| Neuer oder geänderter Autostart, Kamera oder Mikrofon zum ersten Mal, neues USB-Gerät, viele falsche Passwörter, ausfallendes Laufwerk, Wochenübersicht | **Einstellungen** → **Meldungen der Überwachung** |
-| Zeichen eines Einbruchs, seltsames Programm öffnet Passwortdateien, ungewöhnliche Speichernutzung, wartende Sicherheitsupdates | **Einstellungen** → **Meldungen der Überwachung** |
-| Schadsoftware oder verdächtige Datei, sauberer Download, fertiger Scan, eigene Regeln | **Einstellungen** → **Meldungen der Überwachung** |
-| Ein Backup ist fehlgeschlagen, wartet auf seine Platte oder braucht deinen Klick | **Einstellungen** → **Meldungen der Überwachung** |
+| Neuer oder geänderter Autostart, Kamera oder Mikrofon zum ersten Mal, neues USB-Gerät, viele falsche Passwörter, ausfallendes Laufwerk, Wochenübersicht | **Einstellungen** → **Mitteilungen** |
+| Zeichen eines Einbruchs, seltsames Programm öffnet Passwortdateien, ungewöhnliche Speichernutzung, wartende Sicherheitsupdates | **Einstellungen** → **Mitteilungen** |
+| Schadsoftware oder verdächtige Datei, sauberer Download, fertiger Scan, eigene Regeln | **Einstellungen** → **Mitteilungen** |
+| Ein Backup ist fehlgeschlagen, wartet auf seine Platte oder braucht deinen Klick | **Einstellungen** → **Mitteilungen** |
 | Der Prozessor ist 5 Minuten lang ausgelastet | **Einstellungen** → **Prozessoralarm** |
 | Die KI hat etwas gefunden (nur wenn verbunden) | Im KI-Fenster |
 
@@ -933,7 +966,7 @@ Ganz oben stehen eine **Note** von 0 bis 100 mit Begründung, die Antwort auf di
 | VPN-Licht, DNS-Test, Speedtest | ✓ | ✓ |
 | Internet beschleunigen | ✓, bis zu 7 Einstellungen | ✓, 2 Einstellungen |
 | Live-Diagramme, Laufwerksnutzung, Dateisuche | ✓ | ✓, Dateisuche nur mit Pfad |
-| Offene Ports | ✓ | ✓ |
+| Offene Ports und Schließen | ✓ | ✓ |
 | Latenz und Verlust jeder Verbindung | ✓ | – |
 | Vollständige Ansicht, Blockieren, Kill-Switch, Verkehrsbericht | ✓ | – |
 | Browser-Protokoll | ✓ | ✓, von Hand aufgezeichnet |
@@ -965,7 +998,7 @@ Das Fenster läuft mit deinen Rechten. Unter Linux fragt es nur dann nach dem Pa
 | Was | Was dann geschieht |
 |---|---|
 | Vollständige Ansicht | Der Dienst `sysnet-view` sagt deinem Benutzer, welchem Programm eine Verbindung gehört, welche Befehle nach einem Eindringling aussehen und welches Programm Dateien mit Passwörtern öffnet. |
-| Blockieren, Kill-Switch | Eigene Tabellen in der Firewall, eigene Zeilen in `/etc/hosts` |
+| Blockieren, Kill-Switch, geschlossene Ports | Eigene Tabellen in der Firewall, eigene Zeilen in `/etc/hosts` |
 | Prozessorgrenze, Akkuschutz | Eine Zahl in `/sys`, nach jedem Start neu gesetzt |
 | Internet beschleunigen | Einige Einstellungen des Kernels und von NetworkManager; die alten Werte werden notiert und kommen zurück |
 | Automatische Grenze | Der Dienst `sysnet-power`, ohne Netzzugang |
@@ -1041,7 +1074,7 @@ Kein Konto, keine Telemetrie, keine Werbung. Alles liegt auf deinem Rechner, nur
 | Alarme, Zugriffe auf Passwortdateien | 120 Tage |
 | Geprüfte Dateien, Quarantäne | die letzten 1.500 Dateien; Quarantäne 90 Tage, einstellbar |
 
-**Einstellungen** → **Verlauf speichern** schaltet die Aufzeichnung aus, und jedes Fenster kann seine Aufzeichnungen löschen. Sperren und Grenzen stehen in `/var/lib/sysnet`, das jeder Benutzer des Rechners lesen kann.
+**Einstellungen** → **Verlauf behalten** schaltet die Aufzeichnung aus, und jedes Fenster kann seine Aufzeichnungen löschen. Sperren und Grenzen stehen in `/var/lib/sysnet`, das jeder Benutzer des Rechners lesen kann.
 
 <details><summary><b>Welche Dienste deine IP-Adresse sehen, wie jede Website</b></summary>
 

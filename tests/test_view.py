@@ -68,14 +68,14 @@ def test_udp_lines_have_no_state():
 
 def test_blocked_programs_and_options_are_checked_again(tmp_path, monkeypatch):
     monkeypatch.setattr(block, "ROOT", tmp_path)
-    assert block.read_options() == {"view": None, "kill": [], "apps": [], "cpu": None, "auto": None, "charge": None, "off": [], "net": {}, "hard": {}, "image": None, "snap": False}
+    assert block.read_options() == {"view": None, "kill": [], "apps": [], "cpu": None, "auto": None, "charge": None, "off": [], "net": {}, "hard": {}, "image": None, "snap": False, "ports": []}
     for bad in ("relative", "/usr/lib/systemd/systemd", "/usr/bin/NetworkManager", "/a/../b", '/x"y', "/x\ny", "/usr/bin/pkexec"):
         with pytest.raises(ValueError):
             block.parse_program(bad)
     assert block.parse_program("/opt/My App/app") == "/opt/My App/app"
     block.options_file().parent.mkdir(parents=True)
     block.options_file().write_text(json.dumps({"view": 1000, "kill": ["nordlynx", 'x" accept'], "apps": [{"path": "/opt/x", "until": None}]}))
-    assert block.read_options() == {"view": 1000, "kill": ["nordlynx"], "apps": [{"path": "/opt/x", "until": None}], "cpu": None, "auto": None, "charge": None, "off": [], "net": {}, "hard": {}, "image": None, "snap": False}
+    assert block.read_options() == {"view": 1000, "kill": ["nordlynx"], "apps": [{"path": "/opt/x", "until": None}], "cpu": None, "auto": None, "charge": None, "off": [], "net": {}, "hard": {}, "image": None, "snap": False, "ports": []}
 
 
 def test_kill_switch_rules():

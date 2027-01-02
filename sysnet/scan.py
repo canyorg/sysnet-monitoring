@@ -36,6 +36,7 @@ EICAR = "".join(("X5O!P%@AP[4\\PZX54(P^)7CC)7}", "$EICAR-STAN", "DARD-ANTIVIRUS"
 ACTIVE = {"exe", "scr", "com", "pif", "dll", "sys", "cpl", "msi", "msp", "bat", "cmd", "ps1", "psm1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "lnk", "jar", "reg", "inf", "chm",
           "sh", "bash", "run", "appimage", "deb", "rpm", "desktop", "py", "pl", "rb", "elf", "bin", "so", "iso", "img", "vhd", "vhdx", "one", "xll", "url", "msix", "appx", "apk", "scf", "ace"}
 DOCUMENTS = {"doc", "docx", "docm", "xls", "xlsx", "xlsm", "xlsb", "ppt", "pptx", "pptm", "pdf", "rtf", "odt", "ods", "odp", "txt", "csv", "jpg", "jpeg", "png", "gif", "mp3", "mp4", "mkv", "avi", "htm", "html", "svg"}
+PRIVATE = {"heic", "webp", "tif", "tiff", "raw", "mov", "m4a", "wav", "ogg", "md", "tex", "odg", "pages", "numbers", "key", "pem", "p12", "pfx", "ppk", "kdbx", "eml", "msg", "mbox", "pst", "vcf", "ics", "sqlite", "db", "bak"}
 ARCHIVES = {"zip", "rar", "7z", "gz", "tgz", "bz2", "xz", "zst", "tar", "cab"}
 
 
@@ -90,6 +91,29 @@ def form_of(head: bytes, name: str) -> tuple[str, str]:
     if ending in ACTIVE:
         return "script", ending.upper()
     return ("document" if ending in DOCUMENTS else "other"), ending.upper()
+
+
+CONTAINERS = {"iso", "img", "vhd", "vhdx"}
+USUAL = re.compile(r"(readme|license|licence|copying|changelog|changes|notice|authors|credits|install|version)[^/]{0,40}", re.I)      # papers that come with programs
+
+
+def personal(path: str | os.PathLike, name: str, r: Report) -> bool:
+    """Could this file hold something private? Everything does, except programs, scripts, and archives that hold programs and no documents.
+    An archive that cannot be looked into counts as private."""
+    ending = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if r.kind in ("program", "script"):
+        return ending in CONTAINERS or r.form.lower() in CONTAINERS
+    if r.form == "Office (old) or MSI":
+        return ending not in ("msi", "msp")
+    if r.kind != "archive" or r.form != "ZIP":
+        return True
+    try:
+        with zipfile.ZipFile(path) as z:
+            inside = [i.filename.replace("\\", "/").rsplit("/", 1)[-1] for i in z.infolist() if not i.is_dir()]
+    except (zipfile.BadZipFile, OSError, ValueError, RuntimeError, NotImplementedError, EOFError, KeyError, struct.error):
+        return True
+    endings = {n.rsplit(".", 1)[-1].lower() for n in inside if "." in n and not USUAL.fullmatch(n)}
+    return not endings & (ACTIVE - CONTAINERS) or bool(endings & (DOCUMENTS | ARCHIVES | CONTAINERS | PRIVATE))
 
 
 def look_at_name(r: Report, name: str, head: bytes):

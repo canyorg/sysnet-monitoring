@@ -141,7 +141,10 @@ FREE = "sysnet-free"                        # for programs whose own group is go
 NEEDED = re.compile(r"/usr/(lib|lib64|libexec)/systemd/|/(systemd|init|NetworkManager|dbus-daemon|dbus-broker|"
                     r"dbus-broker-launch|pkexec|polkitd|sudo)$")
 ADAPTER = re.compile(r"[A-Za-z0-9_.-]{1,15}")
-NOTHING = {"view": None, "kill": [], "apps": [], "cpu": None, "auto": None, "charge": None, "off": [], "net": {}, "hard": {}, "image": None, "snap": False}
+NOTHING = {"view": None, "kill": [], "apps": [], "cpu": None, "auto": None, "charge": None, "off": [], "net": {}, "hard": {}, "image": None, "snap": False, "ports": []}
+PORT = re.compile(r"(tcp|udp)/([1-9][0-9]{0,4})")
+NEEDED_PORTS = ("udp/68", "udp/546")       # through these the computer gets its address
+MOST_PORTS = 500
 # Settings for a faster internet. "net" holds each one that is on, together with what was there before.
 TUNING = ("wifi", "buffers", "bbr", "mtu")
 # Settings of the kernel that make an attack harder: {group: {file below /proc/sys: (value to set, values that are good as they are)}}
@@ -175,6 +178,14 @@ def parse_program(path: str) -> str:
     return path
 
 
+def parse_port(text: str) -> str:
+    """A port that may be closed, such as tcp/8080. ValueError otherwise."""
+    m = PORT.fullmatch(text)
+    if not m or int(m[2]) > 65535 or text in NEEDED_PORTS:
+        raise ValueError(text)
+    return text
+
+
 def is_auto(x) -> bool:
     return isinstance(x, dict) and all(type(x.get(k)) is int and SLOWEST <= x[k] <= 100 for k in ("battery", "plugged", "hot"))
 
@@ -200,7 +211,7 @@ def read_options(file: Path | None = None) -> dict:
     "charge": where the battery stops charging or None, "off": services not started,
     "net": {setting for the internet: what was there before}, "hard": {group: {file: value before}},
     "image": {"every": how often an image of the system is made, "home": with the users' files?, "user": who gets it} or None,
-    "snap": is the system remembered every day?}, each part checked again"""
+    "snap": is the system remembered every day?, "ports": closed to everybody else, such as "tcp/8080"}, each part checked again"""
     try:
         raw = json.loads((file or options_file()).read_text(encoding="utf-8"))
         view = raw.get("view")
@@ -215,7 +226,8 @@ def read_options(file: Path | None = None) -> dict:
                 "net": {n: raw["net"][n] for n in TUNING if n in (raw.get("net") or {}) and is_before(n, raw["net"][n])},
                 "hard": {g: raw["hard"][g] for g in HARD if g in (raw.get("hard") or {}) and is_hard(g, raw["hard"][g])},
                 "image": {k: image[k] for k in ("every", "home", "user")} if is_image(image := raw.get("image")) else None,
-                "snap": raw.get("snap") is True}
+                "snap": raw.get("snap") is True,
+                "ports": sorted({parse_port(p) for p in raw.get("ports") or []})[:MOST_PORTS]}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
         return dict(NOTHING)
 
@@ -435,7 +447,7 @@ def set_hosts(blocks: list[dict]):
 def set_timer(on: bool):
     units = ROOT / "etc/systemd/system"
     options = read_options()
-    if on or options["kill"] or options["apps"] or options["cpu"] or options["charge"] or options["net"] or options["hard"]:
+    if on or options["kill"] or options["apps"] or options["cpu"] or options["charge"] or options["net"] or options["hard"] or options["ports"]:
         put(helper_file(), Path(__file__).read_bytes(), 0o755)
         put(units / "sysnet-block.service", SERVICE.encode(), 0o644)
         put(units / "sysnet-block.timer", TIMER.encode(), 0o644)
@@ -511,6 +523,33 @@ def app_rules(on: bool) -> str:
     return text
 
 
+def port_rules(ports: list[str], answer=True) -> str:
+    """Nobody else reaches these ports, whoever listens there. This computer itself still does, through lo.
+
+    It stands before the redirects of Docker and Podman, which the input chain never sees, and only looks at what is
+    meant for this computer. Answers to own questions pass, also when they come back to a port of that number.
+    """
+    text = "table inet sysnet_ports\ndelete table inet sysnet_ports\n"
+    if not ports:
+        return text
+    out = ["table inet sysnet_ports {", "  chain closed {", "    type filter hook prerouting priority -110;", '    iifname "lo" accept', "    ct direction reply accept",
+           "    fib daddr type != { local, broadcast, multicast, anycast } accept"]
+    for proto in ("tcp", "udp"):
+        if numbers := sorted(int(p[4:]) for p in ports if p.startswith(proto)):
+            end = (" reject with tcp reset" if proto == "tcp" else " reject") if answer else " drop"
+            out.append(f"    {proto} dport {{ {', '.join(map(str, numbers))} }}{end}")
+    return text + "\n".join([*out, "  }", "}"]) + "\n"
+
+
+def set_ports(ports: list[str]):
+    try:
+        tool("nft", "-f", "-", text=port_rules(ports))
+    except Failed:                                # before Linux 5.9 this place can only drop
+        if not ports:
+            raise
+        tool("nft", "-f", "-", text=port_rules(ports, answer=False))
+
+
 def check_apps(groups=Path("/sys/fs/cgroup")):
     """Can this kernel block programs? Better an error now than a block that does nothing."""
     if not (groups / "cgroup.controllers").exists():
@@ -552,6 +591,8 @@ def set_options(old: dict, new: dict):
             check_apps()
         if o["kill"] or shutil.which("nft"):
             tool("nft", "-f", "-", text=kill_rules(o["kill"]))
+        if old["ports"] != new["ports"] and (o["ports"] or shutil.which("nft")):
+            set_ports(o["ports"])
         if (old["cpu"], old["auto"]) != (new["cpu"], new["auto"]):
             able = any(cpu_files())
             if not able and (o["cpu"] or o["auto"]):
@@ -1598,7 +1639,7 @@ def command(args: list[str]):
     if args == ["apply"]:
         ips = any(b["kind"] == "ip" for b in blocks)
         options = read_options()
-        if blocks != old or not (blocks or options["kill"] or options["cpu"] or options["charge"] or options["net"] or options["hard"]):
+        if blocks != old or not (blocks or options["kill"] or options["cpu"] or options["charge"] or options["net"] or options["hard"] or options["ports"]):
             change(old, blocks)
         else:                     # after a restart, or when another program removed them
             if ips and not tool("nft", "list", "table", "inet", "sysnet", check=False):
@@ -1606,6 +1647,8 @@ def command(args: list[str]):
             set_hosts(blocks)
         if options["kill"] and not tool("nft", "list", "table", "inet", "sysnet_kill", check=False):
             tool("nft", "-f", "-", text=kill_rules(options["kill"]))
+        if options["ports"] and not tool("nft", "list", "table", "inet", "sysnet_ports", check=False):
+            set_ports(options["ports"])
         apps = active(options["apps"])
         if apps != options["apps"]:               # also ends the service when nobody needs it any more
             set_options(options, {**options, "apps": apps})
@@ -1658,6 +1701,12 @@ def command(args: list[str]):
         if not all(ADAPTER.fullmatch(a) for a in adapters):
             raise Failed("bad adapter name")
         set_options(options, {**options, "kill": adapters})
+    elif len(args) >= 3 and args[0] == "port" and args[1] in ("close", "open"):
+        options, named = read_options(), {parse_port(p) for p in args[2:]}
+        ports = sorted({*options["ports"], *named} if args[1] == "close" else {*options["ports"]} - named)
+        if len(ports) > MOST_PORTS:
+            raise Failed("too many ports")
+        set_options(options, {**options, "ports": ports})
     elif len(args) == 2 and args[0] == "cpu" and re.fullmatch(r"off|[1-9][0-9]{1,2}", args[1]):
         percent = 100 if args[1] == "off" else int(args[1])
         if not SLOWEST <= percent <= 100:
@@ -1755,7 +1804,7 @@ def command(args: list[str]):
     elif len(args) == 2 and args[0] == "batch":
         batch(old, blocks, json.loads(args[1]))
     else:
-        raise Failed("usage: sysnet-block add ADDRESS|PROGRAM... SECONDS | remove ... | clear | apply | view UID|off | kill ADAPTER...|off | cpu PERCENT|off | auto BATTERY PLUGGED HOT|off | charge PERCENT|off | boot on|off SERVICE | net wifi|buffers|bbr|mtu...|off | harden GROUP...|off | image daily|weekly|monthly|hand home|nohome UID [now] | image now|off|clean | snap on|off|now|clean | snap back|drop DAY | reset")
+        raise Failed("usage: sysnet-block add ADDRESS|PROGRAM... SECONDS | remove ... | clear | apply | view UID|off | kill ADAPTER...|off | port close|open tcp/NUMBER|udp/NUMBER... | cpu PERCENT|off | auto BATTERY PLUGGED HOT|off | charge PERCENT|off | boot on|off SERVICE | net wifi|buffers|bbr|mtu...|off | harden GROUP...|off | image daily|weekly|monthly|hand home|nohome UID [now] | image now|off|clean | snap on|off|now|clean | snap back|drop DAY | reset")
 
 
 # --------------------------------------------------- the service behind the full view

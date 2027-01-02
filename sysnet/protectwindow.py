@@ -6,7 +6,7 @@ import os
 import threading
 import time
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QScrollArea, QSplitter, QTableWidget, QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
@@ -409,9 +409,10 @@ class ChoicePage(Background):
         box.addLayout(row)
         self.said = label()
         box.addWidget(self.said)
-        for key in ("ask", "programs", "documents"):
+        for key in ("ask", "hash", "programs", "documents"):
             tick(key)
-        self.ticks["ask"].toggled.connect(self.name_uploads)
+        for key in ("ask", "hash"):
+            self.ticks[key].toggled.connect(self.name_uploads)
         self.name_uploads()
         row, self.days = QHBoxLayout(), QComboBox()
         for n in AGES:
@@ -427,8 +428,10 @@ class ChoicePage(Background):
         box.addStretch()
 
     def name_uploads(self, *_):
+        asked = self.ticks["ask"].isChecked()
+        self.ticks["hash"].setEnabled(asked)
         for key in ("programs", "documents"):
-            self.ticks[key].setEnabled(self.ticks["ask"].isChecked())
+            self.ticks[key].setEnabled(asked and not self.ticks["hash"].isChecked())
 
     def refresh(self):
         n = len(self.panel.shield.cases.allowed)
@@ -524,7 +527,7 @@ class ProtectWindow(QDialog):
         self.resize(980, 760)
         self.tabs = QTabWidget()
         self.files, self.scans, self.vault, self.choice = self.pages = FilePage(panel), ScanPage(panel), VaultPage(panel), ChoicePage(panel)
-        scroll = QScrollArea()                                                      # the settings are longer than a small screen
+        scroll = self.scroll = QScrollArea()                                                      # the settings are longer than a small screen
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -556,3 +559,9 @@ class ProtectWindow(QDialog):
         if page is not self.files or self.panel.shield.busy() or time.monotonic() - self._last > 3 or _:
             self._last = time.monotonic()
             page.refresh()
+
+    def point(self, key: str):
+        """Scrolls to this setting"""
+        tick = self.choice.ticks.get(key)
+        if tick:
+            QTimer.singleShot(0, self, lambda: self.scroll.verticalScrollBar().setValue(max(0, tick.y() - 130)))
