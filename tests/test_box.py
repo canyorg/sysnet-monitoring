@@ -67,6 +67,15 @@ def test_a_python_shell_that_calls_an_unusual_port(tmp_path):
 
 
 @real
+def test_how_calls_are_caught(tmp_path):
+    f = tmp_path / "s.sh"
+    f.write_text("#!/bin/sh\n")
+    os.chmod(tmp_path, 0o755)
+    found = box.raw(str(f), "s.sh", ["/bin/sh", "{sample}"], 10)
+    print(f"::notice::the box catches every port: {found['caught']} {found['why']!r}")
+
+
+@real
 def test_a_back_door(tmp_path):
     seen, did = go(tmp_path, """
         import socket, subprocess

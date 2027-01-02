@@ -12,7 +12,6 @@ import json
 import os
 import platform
 import re
-import resource
 import selectors
 import shutil
 import socket
@@ -105,6 +104,7 @@ def rules(machine: str) -> bytes:
 
 
 def go(command):
+    import resource
     libc = ctypes.CDLL(None, use_errno=True)
     for fd in range(3, 256):
         try:
@@ -149,19 +149,23 @@ class World:
         for family in ("-4", "-6"):
             subprocess.run(["ip", family, "route", "add", "local", "default", "dev", "lo"], capture_output=True)
         nat = f"""table inet sysnet {{ chain out {{ type nat hook output priority -100;
-            tcp dport 1-65535 meta mark != 7 redirect to :{WEB}
-            udp dport 53 redirect to :{NAMES} }} }}"""
-        self.caught = subprocess.run(["nft", "-f", "-"], input=nat.encode(), capture_output=True).returncode == 0
+            tcp dport 1-65535 meta mark != 7 redirect to :{WEB};
+            udp dport 53 redirect to :{NAMES}; }} }}"""
         try:
-            udp = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)
-            udp.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
-            udp.bind(("::", NAMES))
-            six = True
-        except OSError:                                                             # a computer without the new addresses
-            udp, six = socket.socket(socket.AF_INET, socket.SOCK_DGRAM), False
-            udp.bind(("", NAMES))
-        threading.Thread(target=self.answer_names, args=(udp,), daemon=True).start()
-        self.six, self.ports = six, set()
+            done = subprocess.run(["nft", "-f", "-"], input=nat.encode(), capture_output=True)
+            self.caught, self.why = done.returncode == 0, done.stderr.decode("utf-8", "replace")[:300]
+        except OSError as e:
+            self.caught, self.why = False, str(e)
+        for family in (socket.AF_INET, socket.AF_INET6):
+            try:
+                udp = socket.socket(family, socket.SOCK_DGRAM)
+                if family == socket.AF_INET6:
+                    udp.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+                udp.bind(("", NAMES))
+            except OSError:                                                         # a computer without the new addresses
+                continue
+            threading.Thread(target=self.answer_names, args=(udp,), daemon=True).start()
+        self.ports = set()
         for port in (WEB,) if self.caught else USUAL:
             self.pick_up(port)
 
@@ -170,11 +174,12 @@ class World:
         if port in self.ports or len(self.ports) > 300:
             return
         self.ports.add(port)
-        try:
-            tcp = socket.create_server(("::", port), family=socket.AF_INET6, backlog=100, dualstack_ipv6=True) if self.six else socket.create_server(("", port), backlog=100)
-        except OSError:
-            return
-        threading.Thread(target=self.take_calls, args=(tcp,), daemon=True).start()
+        for family in (socket.AF_INET, socket.AF_INET6):
+            try:
+                tcp = socket.create_server(("", port), family=family, backlog=100)
+            except OSError:
+                continue
+            threading.Thread(target=self.take_calls, args=(tcp,), daemon=True).start()
 
     def answer_names(self, udp):
         while True:
@@ -551,7 +556,7 @@ def report(diary: Diary, world: World, before: dict, after: dict, knocked: dict,
         count=sum(not unpacked.match(p) for p in new), changed=sorted(changed)[:MOST], lost=sorted(lost)[:MOST],
         papers=sum(p in changed or p in lost for p in PAPERS), start=sorted(p for p in {*new, *changed} if START.match(p))[:MOST] + (["crontab"] if diary.crontab else []),
         second="/tmp/.sysnet-second-stage" in after, self_gone=sample in lost or sample in diary.gone, read=sorted(set(diary.read.values())), denied=sorted(diary.denied)[:MOST],
-        shells=diary.shells[:5], root=diary.root, watched=diary.watched, slept=diary.slept, caught=world.caught,
+        shells=diary.shells[:5], root=diary.root, watched=diary.watched, slept=diary.slept, caught=world.caught, why=world.why,
         started=bool(diary.runs), runs=[r for r in diary.runs[1:] if r[0] != sample][:MOST], dropped=[r[0] for r in diary.runs if r[0] in new and r[0] != sample and os.path.dirname(r[0]) != own + "/." and not unpacked.match(r[0])][:MOST])
     return out
 
