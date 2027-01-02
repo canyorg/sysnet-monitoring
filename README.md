@@ -37,6 +37,7 @@
   - [Home network](#home-network)
   - [Security watch: autostarts, camera, USB, logins](#security-watch-autostarts-camera-usb-logins)
   - [Virus protection: downloads, scans, quarantine](#virus-protection-downloads-scans-quarantine)
+  - [Sandbox: what does a program do when it runs?](#sandbox-what-does-a-program-do-when-it-runs)
   - [Alarms: signs of a break-in](#alarms-signs-of-a-break-in)
   - [Access: which program reached for what](#access-which-program-reached-for-what)
   - [Event log](#event-log)
@@ -70,7 +71,7 @@
 | Area | What you get |
 |---|---|
 | **Network** | Every connection with program, website, country and risk from 1 to 10 · history of 90 days · search for beaconing · latency and loss of each connection · open ports · VPN light, DNS leak test and kill switch · speed test with report · settings that speed up the internet · who got how much data · block addresses, websites and whole programs |
-| **Security** | Score out of 100 with fixes · what starts by itself, with MITRE ATT&CK numbers · who used camera and microphone · USB history with a warning about fake keyboards · wrong passwords and SSH logins · new programs · devices in your home network · **alarms for signs of a break-in**: remote-controlled shells, commands of intruders, control servers, port 4444 and the like · which program opened your password files · event log with explanations · installs updates · **virus protection**: every download is examined in a closed folder first, ClamAV or Defender, VirusTotal with your key, quarantine, trap for ransomware · your own alarm rules · hardening with a way back · **backup** when you want it: bootable image of the whole system, all files or chosen folders, to a USB disk, a server or Google Drive, encrypted · **go back in time**: the system of yesterday, last week or last month with one click |
+| **Security** | Score out of 100 with fixes · what starts by itself, with MITRE ATT&CK numbers · who used camera and microphone · USB history with a warning about fake keyboards · wrong passwords and SSH logins · new programs · devices in your home network · **alarms for signs of a break-in**: remote-controlled shells, commands of intruders, control servers, port 4444 and the like · which program opened your password files · event log with explanations · installs updates · **virus protection**: every download is examined in a closed folder first, ClamAV or Defender, VirusTotal with your key, quarantine, trap for ransomware · a **sandbox** when you want it: a downloaded program is run in isolation, and you read what it did · your own alarm rules · hardening with a way back · **backup** when you want it: bootable image of the whole system, all files or chosen folders, to a USB disk, a server or Google Drive, encrypted · **go back in time**: the system of yesterday, last week or last month with one click |
 | **System** | Processes with disk use · live charts that name what holds the computer back · who is using a file · temperature, CPU, memory and fan as charts for 24 hours up to a year, with the programs behind every point · processor limit, also automatic · battery protection · health of the disks · what slows the start down |
 | **Overview** | Weekly summary on one page · optional AI analyst with your own key that grades the system every hour and looks for attacks in the logs |
 
@@ -142,6 +143,7 @@ Drag the panel to move it. Before you share your screen: Menu → **Hide IP**. L
 | What do the logs of the system say, and what does it mean? | **Alarms and logs** → **Event log** |
 | Are security updates missing? | **Security** → **Updates** |
 | Is the file I downloaded clean? | **Virus protection** → **Files** |
+| What does this program do when it runs? | **Virus protection** → **Run in the sandbox** |
 | Is there malware on my computer? | **Virus protection** → **Scan** |
 | Tell me when this or that happens | **Alarms and logs** → **My rules** |
 | Which doors could I still close? | **Security** → **Hardening** |
@@ -475,7 +477,8 @@ What belongs to an installed package causes no notification, unless the file was
 2. SysNet examines it in a separate process, on Linux with bubblewrap even in a room without network and without your files. It looks for a false ending (`invoice.pdf.exe`), packed code, macros, commands of attackers, programs inside archives and much more.
 3. The virus scanner and the list of known malware have their say.
 4. VirusTotal is asked with the fingerprint of the file. If nobody knows it there and you allow it, programs, scripts and archives up to 100 MB are uploaded, and VirusTotal runs them in its own sandboxes.
-5. **Clean:** it returns to your downloads under its old name, and you get a message. **Suspicious:** it waits for your decision. **Malware:** quarantine.
+5. If you have switched it on, the program is run and watched in the [sandbox](#sandbox-what-does-a-program-do-when-it-runs) of this computer.
+6. **Clean:** it returns to your downloads under its old name, and you get a message. **Suspicious:** it waits for your decision. **Malware:** quarantine.
 
 **How to use it.** Menu → **Virus protection**. Under **Scan** there are a quick scan, a full scan, and the scan of a folder or file. Under **Quarantine** you can put files back or delete them for good.
 
@@ -503,11 +506,51 @@ What belongs to an installed package causes no notification, unless the file was
 <details><summary><b>How far can I trust it?</b></summary>
 
 - **It is not ESET or Avast.** SysNet has no virus lab and no driver in the kernel. It notices a new file seconds later and not in the moment of opening, and it does not filter websites or mail. On Windows, Defender keeps doing that; leave it switched on.
-- **The closed folder is no computer of its own.** Unknown programs are not run on your computer to see what they do. Only VirusTotal does that.
 - **Its own analysis never calls a file malware,** it only says "suspicious". Only the scanners and the lists condemn.
 - **False alarms happen,** above all with small, unsigned programs. **Give it to me anyway** is remembered.
 - ClamAV needs up to half a minute and more than 1 GB of memory for each look, unless its service `clamd` runs. It is good with mail and known malware, and weaker with brand-new one.
 - If you save a document in the download folder again, it stays where it is.
+
+</details>
+
+## Sandbox: what does a program do when it runs?
+
+![What a program did in the sandbox](assets/sandbox.png)
+
+**What is it?** A program that you download is first started by itself in an isolated place, and everything it does is written down. It is the same technique that Docker and Flatpak use. Linux only.
+
+**What is it for?** Virus scanners recognise files that they know. The sandbox looks at what a program **does**: does it open a reverse shell, does it create other files, does it go for your passwords?
+
+**How do I use it?** It is off at first. Menu → **Virus protection** → **Settings** → **Run downloaded programs in the sandbox first**. If `bubblewrap` or `strace` is missing, SysNet installs it with one button. From then on every downloaded program is watched for up to 45 seconds before you get it. To try a single file, choose it on the tab **Files** and press **Run in the sandbox**.
+
+| What the program sees there | What it really is |
+|---|---|
+| A home folder with documents, an SSH key and saved passwords | Invented bait. Your files are not there |
+| The internet: every site exists, every address answers | A false network. Not one byte gets out |
+| Your installed programs | Real, but read-only |
+| Screen, desktop, camera, other programs | Not there |
+
+| What SysNet looks for | For example |
+|---|---|
+| **Reverse shell** | When the program calls an address, the false server sends it a small sum. Only a real command line returns the right answer, so this is proof and not a guess |
+| **Back door** | Can somebody who calls its open port run commands? |
+| **Connections** | To which names and addresses, at which port, how often |
+| **Files** | What it created, changed and deleted, and whether it ran a program that it had just fetched |
+| **Ransomware** | Were the bait documents changed? |
+| **Theft** | Did it read the bait passwords and keys? |
+| **Persistence** | Did it write itself into the autostart, `.bashrc` or cron? |
+| **Hiding** | Does it delete its own file, check whether it is watched, or wait for a long time? |
+
+If something looks wrong, the file stays in the closed folder and you decide. Files that the scanners call malware are never run.
+
+<details><summary><b>How safe is it, and what does it not see?</b></summary>
+
+- **It is no computer of its own.** Like Docker, the sandbox shares the kernel of this computer. SysNet shuts off dangerous system calls, takes all rights away and limits memory and time. A program that knows an unpatched hole in the kernel could still break out, so keep your system up to date. Do not use it for files that you already know to be malware; that needs a virtual machine.
+- **A quiet program is not proven clean.** It can wait longer than 45 seconds, notice that it is watched, or work only on a certain computer. That is why SysNet never says "clean" here, only "nothing suspicious in this time".
+- **Programs with windows** show only their first steps, because there is no screen.
+- **What can be run:** 64-bit Linux programs, AppImages, shell and Python scripts, `.desktop` files, and `.jar` files if Java is installed. Windows programs (`.exe`), packages (`.rpm`, `.deb`) and documents are not run.
+- **On Windows** SysNet can open the file in **Windows Sandbox**, a throw-away Windows without a network. SysNet cannot look inside; you watch yourself. It needs a Pro edition with that feature switched on, and this part has not been tried on a real computer yet.
+- **How it is tested:** with every change, programs that behave like a reverse shell, a back door, ransomware, a password thief and a miner run in the sandbox, and another one tries to get out. This happens on Ubuntu and on a real Fedora with SELinux ([test](tests/test_box.py)).
 
 </details>
 
@@ -901,6 +944,7 @@ Above it stands a **grade** from 0 to 100 with the reasons, an answer to the que
 | Event log | ✓ | ✓, "Security" only as administrator |
 | Install updates | ✓ Fedora, Ubuntu, Debian, Flatpak | ✓ programs; Windows itself in its settings |
 | Virus protection | ✓ with ClamAV | ✓ with Defender or the installed antivirus |
+| Sandbox | ✓ by itself, reports what the program did | opens Windows Sandbox, you watch |
 | Own rules | ✓ | ✓; the log "Security" only as administrator |
 | Hardening | ✓ | ✓ |
 | Backup of files | ✓ | ✓, encrypted with **Smart** |
@@ -928,6 +972,7 @@ The window runs as you. On Linux it asks for the password only when something ha
 | End a process of the system | That one process |
 | Install updates | `dnf upgrade` or `apt-get upgrade`, nothing else |
 | Install ClamAV | The packages `clamav` and `clamav-freshclam` of your distribution, and the service that renews the signatures |
+| Install the programs of the sandbox | The packages `bubblewrap`, `strace`, `iproute` and `nftables`. The sandbox itself works without root rights |
 | Hardening | About 20 settings of the kernel, set again after every start; what was there before is written down and comes back |
 | Install programs for backups | The packages `restic`, `rclone` and `gnupg`; for the system image `rear` and the tools it needs for an ISO |
 | Image of the system | The service `sysnet-image` and its timer make the ISO in `/var/lib/sysnet-image` and hand it to your user |
@@ -959,7 +1004,7 @@ The window runs as you. On Linux it asks for the password only when something ha
 | Recon | The attacker looks around: who am I, what runs here, where can I go? |
 | Exfiltration | Stolen data leaves the computer. |
 | Quarantine | A locked place for dangerous files. Nothing in there can run. |
-| Sandbox | A closed room in which a file can be examined without doing harm. |
+| Sandbox | An isolated place in which a program is run and watched without being able to do harm. |
 | Fingerprint (SHA-256) | A number that belongs to exactly one file. It says nothing about the contents. |
 | Hardening | Switching off what is not needed, so that there is less to attack. |
 
@@ -1034,7 +1079,7 @@ No account, no telemetry, no advertising. Everything is stored on your computer,
 - **Suspicious by nature.** A program cannot hide behind a forged name or another file's path, and a server cannot simply call itself Google.
 - **Text stays text.** Names of programs, devices and servers are never shown as HTML.
 - **Known files only.** The installation compares every library with a checksum. The Windows file is built on GitHub from this source.
-- **Attacked on purpose.** More than 440 automatic tests run with every change, among them forged names, damaged files and nonsense for the root part.
+- **Attacked on purpose.** More than 500 automatic tests run with every change, among them forged names, damaged files and nonsense for the root part.
 
 Details and how to report a problem: [SECURITY.md](SECURITY.md).
 
@@ -1046,6 +1091,6 @@ sysnet --speed-test                   # speed test in the terminal
 QT_QPA_PLATFORM=offscreen python assets/screenshot.py   # draws all pictures again
 ```
 
-Texts are in `sysnet/i18n.py`, the root part is `sysnet/block.py`, the alarms `sysnet/ioc.py`, the virus protection `shield.py`, `scan.py`, `engines.py` and `vault.py`, own rules `rules.py`, hardening `harden.py`, the event log `eventlog.py`, updates `updates.py`, the security watch `sysnet/persist.py`, `usb.py`, `eyes.py` and `logins.py`. All pictures show sample data.
+Texts are in `sysnet/i18n.py`, the root part is `sysnet/block.py`, the alarms `sysnet/ioc.py`, the virus protection `shield.py`, `scan.py`, `engines.py` and `vault.py`, the sandbox `box.py` and `cell.py`, own rules `rules.py`, hardening `harden.py`, the event log `eventlog.py`, updates `updates.py`, the security watch `sysnet/persist.py`, `usb.py`, `eyes.py` and `logins.py`. All pictures show sample data.
 
 Vibe-coded with Claude. Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT). Countries: [ip-location-db](https://github.com/sapics/ip-location-db) (CC0), as of June 2026. Known malware: [signature-base](https://github.com/Neo23x0/signature-base) by Florian Roth (Detection Rule License 1.1), downloaded daily. SysNet is MIT licensed.

@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QPainter, QPixmap
-from PySide6.QtWidgets import QApplication, QMenu
+from PySide6.QtWidgets import QApplication, QMenu, QSplitter
 
 from sysnet import app as A
 from sysnet import boost, doors, eventlog, holders, ioc, traffic, updates
@@ -59,17 +59,17 @@ AI = {
             "Change important passwords from another device."],
            ["ls -l ~/.cache/updater && sha256sum ~/.cache/updater", "Look up the checksum on virustotal.com."],
            ["Regular contact, unknown owner, bad reputation", "Usual websites", "Code hosting, matches the program", "System updates"]),
-    "tr": ("Hattın ve VPN'in iyi durumda. Bir program zararlı yazılım gibi davranıyor: her dakika kara listedeki bir adrese bağlanıyor. "
-           "Önce ona bak.", "\"updater\" her dakika kara listedeki bir adresi arıyor",
-           "Program dakikada bir Panama'daki 203.0.113.60 adresine 4444 portundan bağlanıp az miktarda veri gönderiyor. Bu düzenli "
-           "tekrara beaconing denir ve komut bekleyen yazılımlarda görülür. Dosya önbellek klasöründe duruyor ve kurulu hiçbir pakete ait "
-           "değil; gerçek güncellemeler paket yöneticisinden, 443 portundan gelir. Zararsız açıklama: kendi yazdığın veya indirdiğin "
-           "bir araç olabilir.",
-           ["Tanımıyorsan 203.0.113.60 adresini SysNet'ten blokla ve ağdan çık.",
-            "İncelemek için dosyanın bir kopyasını sakla, sonra otomatik başlatma kaydını kaldır.",
+    "tr": ("Hattın ve VPN'in iyi durumda. Ancak bir program zararlı yazılım gibi davranıyor: Her dakika kara listedeki bir adrese bağlanıyor. "
+           "Önce onu incele.", "\"updater\" her dakika kara listedeki bir adrese bağlanıyor",
+           "Program dakikada bir 4444 portu üzerinden Panama'daki 203.0.113.60 adresine bağlanıp az miktarda veri gönderiyor. Bu düzene "
+           "beaconing denir ve komut bekleyen yazılımlarda görülür. Dosya önbellek klasöründe duruyor ve kurulu paketlerin hiçbirine ait "
+           "değil; gerçek güncellemeler paket yöneticisinden, 443 portu üzerinden gelir. Zararsız bir açıklama da mümkün: Kendi yazdığın ya da "
+           "indirdiğin bir araç olabilir.",
+           ["Tanımıyorsan 203.0.113.60 adresini SysNet'ten engelle ve ağ bağlantısını kes.",
+            "İncelemek için dosyanın bir kopyasını sakla, ardından otomatik başlatma kaydını kaldır.",
             "Önemli şifrelerini başka bir cihazdan değiştir."],
-           ["ls -l ~/.cache/updater && sha256sum ~/.cache/updater", "Çıkan özeti virustotal.com'da ara."],
-           ["Düzenli bağlantı, sahibi belirsiz, itibarı kötü", "Olağan siteler", "Kod deposu, programla uyumlu", "Sistem güncellemesi"]),
+           ["ls -l ~/.cache/updater && sha256sum ~/.cache/updater", "Çıkan sağlama değerini virustotal.com'da ara."],
+           ["Düzenli bağlantı, sahibi bilinmiyor, kötü üne sahip", "Olağan siteler", "Kod deposu, programla uyumlu", "Sistem güncellemesi"]),
     "de": ("Leitung und VPN sind in Ordnung. Ein Programm verhält sich wie Schadsoftware: Es meldet sich jede Minute bei einer gesperrten "
            "Adresse. Sieh dir das zuerst an.", "„updater“ ruft jede Minute eine gesperrte Adresse",
            "Das Programm verbindet sich einmal pro Minute über Port 4444 mit 203.0.113.60 in Panama und sendet jedes Mal wenige Daten. "
@@ -100,11 +100,11 @@ PAST = {
            "The address is on 5 blacklists and \"updater\" sends data there every minute without a visible reason. After the block the "
            "program cannot reach it any more; if it is a tool of yours, that tool stops working.",
            "Power saving is on and the speed varies a lot. Turning it off keeps the Wi-Fi awake; the battery lasts slightly shorter."),
-    "tr": ("Son 7 günde en çok veri Netflix'ten (4,2 GB) ve Fedora güncellemelerinden (740 MB) geldi. \"updater\" Panama'ya 9,6 MB "
-           "gönderdi, neredeyse hiç veri almadı; ilk kez üç gün önce görüldü. Hız akşamları yarıya düşüyor.",
-           "Adres 5 kara listede ve \"updater\" görünür bir neden olmadan her dakika oraya veri gönderiyor. Bloktan sonra program ona "
-           "ulaşamaz; kendi aracınsa o araç çalışmaz.",
-           "Güç tasarrufu açık ve hız çok oynuyor. Kapatınca Wi-Fi uykuya geçmez; pil biraz daha kısa dayanır."),
+    "tr": ("Son 7 günde en çok veri Netflix'ten (4,2 GB) ve Fedora güncellemelerinden (740 MB) indirildi. \"updater\" Panama'ya 9,6 MB "
+           "gönderdi ama neredeyse hiç veri almadı; ilk kez üç gün önce görüldü. İnternet hızı akşamları yarıya düşüyor.",
+           "Adres 5 kara listede geçiyor ve \"updater\" belli bir neden olmadan her dakika oraya veri gönderiyor. Engellersen program bu adrese "
+           "ulaşamaz; kendi aracınsa çalışmayı bırakır.",
+           "Güç tasarrufu açık ve hız çok değişiyor. Kapatırsan Wi-Fi uykuya geçmez, pil biraz daha çabuk biter."),
     "de": ("In den letzten 7 Tagen kamen die meisten Daten von Netflix (4,2 GB) und Fedora-Updates (740 MB). „updater“ hat 9,6 MB nach "
            "Panama gesendet und fast nichts empfangen, zum ersten Mal vor drei Tagen. Abends halbiert sich das Tempo.",
            "Die Adresse steht auf 5 Sperrlisten, und „updater“ sendet jede Minute ohne erkennbaren Grund Daten dorthin. Nach der Sperre "
@@ -121,10 +121,10 @@ GRADE = {
            "\"updater\" began three days ago, added itself to the services, read the browser passwords and reports to a blacklisted address every minute. Together these steps look like a password thief. There is no sign that anybody logged in from outside.",
            [("Install the security updates", "Seven are waiting, one of them for OpenSSL.", "security", ["Open Security → Updates.", "Press \"Security only\" and enter your password."]),
             ("Start faster", "NetworkManager-wait-online holds up the start for 6.8 seconds and nothing here needs it.", "speed", ["Open System → Start-up and switch it off."])]),
-    "tr": ("\"updater\" programı 40 puan, bekleyen yedi güvenlik güncellemesi 8, açık SSH portu 5 puan götürdü. Güvenlik duvarı, SELinux ve disk şifreleme iyi durumda.",
-           "\"updater\" üç gün önce ortaya çıktı, kendini servislere ekledi, tarayıcı şifrelerini okudu ve her dakika kara listedeki bir adrese bağlanıyor. Bu adımlar birlikte şifre çalan bir yazılıma benziyor. Dışarıdan giriş yapıldığına dair iz yok.",
-           [("Güvenlik güncellemelerini kur", "Yedi tane bekliyor, biri OpenSSL için.", "security", ["Güvenlik → Güncellemeler sayfasını aç.", "\"Sadece güvenlik\" düğmesine bas ve şifreni gir."]),
-            ("Daha hızlı açılış", "NetworkManager-wait-online açılışı 6,8 saniye bekletiyor ve burada kimse ona ihtiyaç duymuyor.", "speed", ["Sistem → Açılış sayfasından kapat."])]),
+    "tr": ("\"updater\" programı 40, bekleyen yedi güvenlik güncellemesi 8, açık SSH portu 5 puan düşürdü. Güvenlik duvarı, SELinux ve disk şifreleme iyi durumda.",
+           "\"updater\" üç gün önce ortaya çıktı, kendini servislere ekledi, tarayıcı şifrelerini okudu ve her dakika kara listedeki bir adrese bağlanıyor. Bütün bunlar birlikte şifre çalan bir yazılımı düşündürüyor. Dışarıdan giriş yapıldığına dair bir iz yok.",
+           [("Güvenlik güncellemelerini kur", "Bekleyen yedi güncelleme var, biri OpenSSL için.", "security", ["Güvenlik → Güncellemeler sayfasını aç.", "\"Yalnızca güvenlik\" düğmesine bas ve şifreni gir."]),
+            ("Daha hızlı açılış", "NetworkManager-wait-online açılışı 6,8 saniye geciktiriyor ve bu bilgisayarda gerekli değil.", "speed", ["Sistem → Başlangıç sayfasından kapat."])]),
     "de": ("Das Programm „updater“ kostet 40 Punkte, sieben wartende Sicherheitsupdates 8 und der offene SSH-Port 5. Firewall, SELinux und Verschlüsselung sind in Ordnung.",
            "„updater“ tauchte vor drei Tagen auf, trug sich bei den Diensten ein, las die Browser-Passwörter und meldet sich jede Minute bei einer gesperrten Adresse. Zusammen sieht das nach einem Passwortdieb aus. Nichts deutet darauf hin, dass sich jemand von außen angemeldet hat.",
            [("Sicherheitsupdates installieren", "Sieben warten, eines davon für OpenSSL.", "security", ["Öffne Sicherheit → Updates.", "Drück auf „Nur Sicherheit“ und gib dein Passwort ein."]),
@@ -383,8 +383,25 @@ def protection_shots(w: A.Panel, end: str):
     x.files.table.selectRow(1)
     qt.processEvents()
     grab(x).save(str(OUT / f"protection{end}.png"))
+    from sysnet import box
+    r = g.cases.add("/home/anna/Downloads/video-codec-installer.sh", "download", "/x", 18_400)
+    seen = box.judge_lines([["shell", "update.video-codecs.example:4444"], ["steal", "Firefox, SSH"], ["start", "/home/user/.bashrc, /home/user/.config/autostart/codec.desktop"], ["fetch", ""], ["call", "cdn.video-codecs.example:443 ×2"],
+                            ["new", "/home/user/.cache/.codec (214 B) ▶"], ["new", "/home/user/.config/autostart/codec.desktop (96 B)"], ["changed", "/home/user/.bashrc"], ["runs", "bash -i"]])
+    r.update(at=now - 90, state="ask", verdict="odd", form="bash", why=[*seen.reasons()[:4]], engine="clean", vt="0/62", sha256=sha, box={**seen.as_dict(), "seconds": 6.0})
+    x.files.refresh()
+    x.files.table.selectRow(0)
+    x.findChild(QSplitter).setSizes([150, 520])
+    x.resize(1000, 860)
+    qt.processEvents()
+    grab(x).save(str(OUT / f"sandbox{end}.png"))
     x.tabs.setCurrentIndex(3)
-    x.resize(1000, 640)
+    box.missing = lambda: []
+    x.choice.works = ""
+    g.options["box"] = True
+    x.choice.ticks["box"].blockSignals(True)
+    x.choice.ticks["box"].setChecked(True)
+    x.choice.refresh()
+    x.resize(1000, 860)
     qt.processEvents()
     grab(x).save(str(OUT / f"protection-settings{end}.png"))
     x.close()

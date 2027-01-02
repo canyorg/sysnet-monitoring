@@ -37,6 +37,7 @@
   - [Heimnetz](#heimnetz)
   - [Sicherheitsüberwachung: Autostarts, Kamera, USB, Anmeldungen](#sicherheitsüberwachung-autostarts-kamera-usb-anmeldungen)
   - [Virenschutz: Downloads, Scans, Quarantäne](#virenschutz-downloads-scans-quarantäne)
+  - [Sandbox: Was tut ein Programm, wenn es läuft?](#sandbox-was-tut-ein-programm-wenn-es-läuft)
   - [Alarme: Zeichen eines Einbruchs](#alarme-zeichen-eines-einbruchs)
   - [Zugriffe: welches Programm wonach greift](#zugriffe-welches-programm-wonach-greift)
   - [Ereignisprotokoll](#ereignisprotokoll)
@@ -70,7 +71,7 @@
 | Bereich | Was du bekommst |
 |---|---|
 | **Netzwerk** | Jede Verbindung mit Programm, Website, Land und Risiko von 1 bis 10 · Verlauf über 90 Tage · Suche nach Beaconing · Latenz und Verlust jeder Verbindung · offene Ports · VPN-Licht, DNS-Leck-Test und Kill-Switch · Speedtest mit Bericht · Einstellungen, die das Internet beschleunigen · wer wie viele Daten bekam · Adressen, Websites und ganze Programme blockieren |
-| **Sicherheit** | Bewertung bis 100 mit Abhilfe · was von selbst startet, mit Nummern aus MITRE ATT&CK · wer Kamera und Mikrofon benutzt hat · USB-Verlauf mit Warnung vor falschen Tastaturen · falsche Passwörter und SSH-Anmeldungen · neue Programme · Geräte im Heimnetz · **Alarme bei Zeichen eines Einbruchs**: ferngesteuerte Shells, Befehle von Eindringlingen, Steuerserver, Ports wie 4444 · welches Programm deine Passwortdateien geöffnet hat · Ereignisprotokoll mit Erklärungen · Updates installieren · **Virenschutz**: jeder Download wird zuerst in einem geschlossenen Ordner geprüft, ClamAV oder Defender, VirusTotal mit deinem Schlüssel, Quarantäne, Falle für Erpressungstrojaner · eigene Alarmregeln · Härtung mit Rückweg · **Backup**, wenn du willst: startfähiges Abbild des ganzen Systems, alle Dateien oder ausgewählte Ordner, auf eine USB-Platte, einen Server oder zu Google Drive, verschlüsselt · **zurück in der Zeit**: das System von gestern, letzter Woche oder letztem Monat mit einem Klick |
+| **Sicherheit** | Bewertung bis 100 mit Abhilfe · was von selbst startet, mit Nummern aus MITRE ATT&CK · wer Kamera und Mikrofon benutzt hat · USB-Verlauf mit Warnung vor falschen Tastaturen · falsche Passwörter und SSH-Anmeldungen · neue Programme · Geräte im Heimnetz · **Alarme bei Zeichen eines Einbruchs**: ferngesteuerte Shells, Befehle von Eindringlingen, Steuerserver, Ports wie 4444 · welches Programm deine Passwortdateien geöffnet hat · Ereignisprotokoll mit Erklärungen · Updates installieren · **Virenschutz**: jeder Download wird zuerst in einem geschlossenen Ordner geprüft, ClamAV oder Defender, VirusTotal mit deinem Schlüssel, Quarantäne, Falle für Erpressungstrojaner · eine **Sandbox**, wenn du willst: ein heruntergeladenes Programm läuft abgeschottet, und du liest, was es getan hat · eigene Alarmregeln · Härtung mit Rückweg · **Backup**, wenn du willst: startfähiges Abbild des ganzen Systems, alle Dateien oder ausgewählte Ordner, auf eine USB-Platte, einen Server oder zu Google Drive, verschlüsselt · **zurück in der Zeit**: das System von gestern, letzter Woche oder letztem Monat mit einem Klick |
 | **System** | Prozesse mit Laufwerksnutzung · Live-Diagramme, die sagen, was den Computer bremst · wer eine Datei benutzt · Temperatur, CPU, RAM und Lüfter als Diagramme von 24 Stunden bis zu einem Jahr, mit den Programmen hinter jedem Punkt · Prozessorgrenze, auch automatisch · Akkuschutz · Zustand der Laufwerke · was den Start bremst |
 | **Überblick** | Wochenübersicht auf einer Seite · auf Wunsch ein KI-Analyst mit deinem eigenen Schlüssel, der das System stündlich benotet und in den Protokollen nach Angriffen sucht |
 
@@ -142,6 +143,7 @@ Zieh das Fenster mit der Maus, um es zu verschieben. Bevor du deinen Bildschirm 
 | Was steht in den Protokollen des Systems, und was heißt es? | **Alarme und Protokolle** → **Ereignisprotokoll** |
 | Fehlen Sicherheitsupdates? | **Sicherheit** → **Updates** |
 | Ist die Datei sauber, die ich geladen habe? | **Virenschutz** → **Dateien** |
+| Was tut dieses Programm, wenn es läuft? | **Virenschutz** → **In der Sandbox ausführen** |
 | Ist Schadsoftware auf meinem Computer? | **Virenschutz** → **Scan** |
 | Sag mir Bescheid, wenn dies oder das passiert | **Alarme und Protokolle** → **Meine Regeln** |
 | Welche Türen könnte ich noch schließen? | **Sicherheit** → **Härtung** |
@@ -475,7 +477,8 @@ Was zu einem installierten Paket gehört, löst keine Meldung aus, es sei denn, 
 2. SysNet untersucht ihn in einem eigenen Prozess, unter Linux mit bubblewrap sogar in einem Raum ohne Netz und ohne deine Dateien. Es achtet auf falsche Endungen (`rechnung.pdf.exe`), gepackten Code, Makros, Befehle von Angreifern, Programme in Archiven und vieles mehr.
 3. Der Virenscanner und die Liste bekannter Schadsoftware urteilen.
 4. VirusTotal wird mit dem Fingerabdruck der Datei gefragt. Kennt sie dort niemand und hast du es erlaubt, werden Programme, Skripte und Archive bis 100 MB hochgeladen, und VirusTotal lässt sie in eigenen Sandboxen laufen.
-5. **Sauber:** Er kommt unter seinem alten Namen zurück zu den Downloads, und du bekommst eine Meldung. **Verdächtig:** Er wartet auf deine Entscheidung. **Schadsoftware:** Quarantäne.
+5. Wenn du es eingeschaltet hast, läuft das Programm beobachtet in der [Sandbox](#sandbox-was-tut-ein-programm-wenn-es-läuft) dieses Rechners.
+6. **Sauber:** Er kommt unter seinem alten Namen zurück zu den Downloads, und du bekommst eine Meldung. **Verdächtig:** Er wartet auf deine Entscheidung. **Schadsoftware:** Quarantäne.
 
 **So benutzt du es.** Menü → **Virenschutz**. Unter **Scan** gibt es einen schnellen und einen vollständigen Scan sowie die Prüfung eines Ordners oder einer Datei. Unter **Quarantäne** legst du Dateien zurück oder löschst sie endgültig.
 
@@ -503,11 +506,51 @@ Was zu einem installierten Paket gehört, löst keine Meldung aus, es sei denn, 
 <details><summary><b>Wie weit kann ich dem trauen?</b></summary>
 
 - **Es ist nicht ESET oder Avast.** SysNet hat kein Virenlabor und keinen Treiber im Kernel. Es bemerkt eine neue Datei Sekunden später und nicht im Moment des Öffnens, und es filtert weder Websites noch Mails. Unter Windows macht das weiterhin der Defender; lass ihn eingeschaltet.
-- **Der geschlossene Ordner ist kein eigener Computer.** Unbekannte Programme werden nicht bei dir gestartet, um zu sehen, was sie tun. Das macht nur VirusTotal.
 - **Die eigene Analyse nennt nie eine Datei Schadsoftware,** sie sagt nur „verdächtig“. Verurteilen dürfen nur die Scanner und die Listen.
 - **Fehlalarme kommen vor,** vor allem bei kleinen, nicht signierten Programmen. **Trotzdem herausgeben** wird gemerkt.
 - ClamAV braucht pro Blick bis zu einer halben Minute und mehr als 1 GB Arbeitsspeicher, wenn sein Dienst `clamd` nicht läuft. Es ist gut bei Mails und bekannter Schadsoftware, schwächer bei ganz neuer.
 - Speicherst du ein Dokument im Download-Ordner erneut, bleibt es, wo es ist.
+
+</details>
+
+## Sandbox: Was tut ein Programm, wenn es läuft?
+
+![Was ein Programm in der Sandbox getan hat](assets/sandbox.de.png)
+
+**Was ist das?** Ein heruntergeladenes Programm wird zuerst von selbst in einer abgeschotteten Umgebung gestartet, und alles, was es tut, wird aufgeschrieben. Dieselbe Technik nutzen Docker und Flatpak. Nur unter Linux.
+
+**Wozu?** Virenscanner erkennen Dateien, die sie kennen. Die Sandbox sieht nach, was ein Programm **tut**: Öffnet es eine Reverse Shell, legt es andere Dateien an, greift es nach deinen Passwörtern?
+
+**Wie benutze ich es?** Am Anfang ist es aus. Menü → **Virenschutz** → **Einstellungen** → **Heruntergeladene Programme zuerst in der Sandbox ausführen**. Fehlt `bubblewrap` oder `strace`, installiert SysNet es mit einem Knopf. Danach wird jedes heruntergeladene Programm bis zu 45 Sekunden beobachtet, bevor du es bekommst. Für eine einzelne Datei: im Reiter **Dateien** auswählen und **In der Sandbox ausführen** drücken.
+
+| Was das Programm dort sieht | Was es wirklich ist |
+|---|---|
+| Einen Home-Ordner mit Dokumenten, SSH-Schlüssel und gespeicherten Passwörtern | Erfundene Köder. Deine Dateien sind nicht dort |
+| Das Internet: Jede Seite gibt es, jede Adresse antwortet | Ein falsches Netz. Kein Byte kommt hinaus |
+| Deine installierten Programme | Echt, aber nur lesbar |
+| Bildschirm, Desktop, Kamera, andere Programme | Nicht vorhanden |
+
+| Worauf SysNet achtet | Zum Beispiel |
+|---|---|
+| **Reverse Shell** | Ruft das Programm eine Adresse an, schickt ihm der falsche Server eine kleine Rechenaufgabe. Nur eine echte Befehlszeile gibt das richtige Ergebnis zurück; das ist also ein Beweis und keine Vermutung |
+| **Hintertür** | Kann jemand, der den offenen Port anruft, Befehle ausführen? |
+| **Verbindungen** | Zu welchen Namen und Adressen, an welchem Port, wie oft |
+| **Dateien** | Was es angelegt, geändert und gelöscht hat, und ob es ein eben geholtes Programm gestartet hat |
+| **Erpressersoftware** | Wurden die Köder-Dokumente verändert? |
+| **Diebstahl** | Hat es die Köder-Passwörter und Schlüssel gelesen? |
+| **Persistenz** | Hat es sich in den Autostart, in `.bashrc` oder cron eingetragen? |
+| **Verstecken** | Löscht es seine eigene Datei, prüft es, ob es beobachtet wird, oder wartet es lange? |
+
+Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest. Dateien, die die Scanner Schadsoftware nennen, werden nie ausgeführt.
+
+<details><summary><b>Wie sicher ist das, und was sieht es nicht?</b></summary>
+
+- **Es ist kein eigener Rechner.** Wie Docker teilt sich die Sandbox den Kernel mit diesem Rechner. SysNet sperrt gefährliche Systemaufrufe, nimmt alle Rechte weg und begrenzt Speicher und Zeit. Ein Programm, das eine offene Lücke im Kernel kennt, könnte trotzdem ausbrechen; halte dein System also aktuell. Nimm sie nicht für Dateien, von denen du schon weißt, dass sie Schadsoftware sind; dafür braucht es eine virtuelle Maschine.
+- **Ein ruhiges Programm ist nicht bewiesen sauber.** Es kann länger als 45 Sekunden warten, die Beobachtung bemerken oder nur auf einem bestimmten Rechner arbeiten. Darum sagt SysNet hier nie „sauber“, nur „in dieser Zeit nichts Verdächtiges“.
+- **Programme mit Fenstern** zeigen nur ihre ersten Schritte, weil es keinen Bildschirm gibt.
+- **Was laufen kann:** 64-Bit-Programme für Linux, AppImages, Shell- und Python-Skripte, `.desktop`-Dateien und `.jar`-Dateien, wenn Java installiert ist. Windows-Programme (`.exe`), Pakete (`.rpm`, `.deb`) und Dokumente werden nicht ausgeführt.
+- **Unter Windows** kann SysNet die Datei in der **Windows-Sandbox** öffnen, einem Wegwerf-Windows ohne Netz. SysNet kann nicht hineinsehen; du siehst selbst zu. Nötig ist eine Pro-Ausgabe mit eingeschalteter Funktion, und dieser Teil wurde noch nicht auf einem echten Rechner erprobt.
+- **Wie es getestet wird:** Bei jeder Änderung laufen in der Sandbox Programme, die sich wie Reverse Shell, Hintertür, Erpressersoftware, Passwortdieb und Miner verhalten, und ein weiteres versucht auszubrechen. Das geschieht auf Ubuntu und auf einem echten Fedora mit SELinux ([Test](tests/test_box.py)).
 
 </details>
 
@@ -901,6 +944,7 @@ Ganz oben stehen eine **Note** von 0 bis 100 mit Begründung, die Antwort auf di
 | Ereignisprotokoll | ✓ | ✓, „Security“ nur als Administrator |
 | Updates installieren | ✓ Fedora, Ubuntu, Debian, Flatpak | ✓ Programme; Windows selbst in seinen Einstellungen |
 | Virenschutz | ✓ mit ClamAV | ✓ mit Defender oder dem installierten Virenschutz |
+| Sandbox | ✓ von selbst, berichtet, was das Programm tat | öffnet die Windows-Sandbox, du siehst zu |
 | Eigene Regeln | ✓ | ✓; das Protokoll „Security“ nur als Administrator |
 | Härtung | ✓ | ✓ |
 | Backup von Dateien | ✓ | ✓, verschlüsselt mit **Schlau** |
@@ -928,6 +972,7 @@ Das Fenster läuft mit deinen Rechten. Unter Linux fragt es nur dann nach dem Pa
 | Einen Prozess des Systems beenden | Genau dieser eine Prozess |
 | Updates installieren | `dnf upgrade` oder `apt-get upgrade`, sonst nichts |
 | ClamAV installieren | Die Pakete `clamav` und `clamav-freshclam` deiner Distribution und der Dienst, der die Signaturen erneuert |
+| Programme der Sandbox installieren | Die Pakete `bubblewrap`, `strace`, `iproute` und `nftables`. Die Sandbox selbst arbeitet ohne Root-Rechte |
 | Härtung | Rund 20 Einstellungen des Kernels, nach jedem Start neu gesetzt; die alten Werte werden notiert und kommen zurück |
 | Programme für Backups installieren | Die Pakete `restic`, `rclone` und `gnupg`; für das Systemabbild `rear` und die Werkzeuge für eine ISO |
 | Abbild des Systems | Der Dienst `sysnet-image` und sein Timer erstellen die ISO in `/var/lib/sysnet-image` und übergeben sie deinem Benutzer |
@@ -959,7 +1004,7 @@ Das Fenster läuft mit deinen Rechten. Unter Linux fragt es nur dann nach dem Pa
 | Recon | Der Angreifer sieht sich um: Wer bin ich, was läuft hier, wohin komme ich? |
 | Exfiltration | Gestohlene Daten verlassen den Computer. |
 | Quarantäne | Ein verschlossener Ort für gefährliche Dateien. Nichts darin kann laufen. |
-| Sandbox | Ein geschlossener Raum, in dem eine Datei untersucht wird, ohne Schaden anzurichten. |
+| Sandbox | Eine abgeschottete Umgebung, in der ein Programm läuft und beobachtet wird, ohne Schaden anzurichten. |
 | Fingerabdruck (SHA-256) | Eine Zahl, die zu genau einer Datei gehört. Über den Inhalt sagt sie nichts. |
 | Härtung | Abschalten, was nicht gebraucht wird, damit weniger angreifbar ist. |
 
@@ -1034,7 +1079,7 @@ Kein Konto, keine Telemetrie, keine Werbung. Alles liegt auf deinem Rechner, nur
 - **Von Natur aus misstrauisch.** Ein Programm kann sich nicht hinter einem falschen Namen oder dem Pfad einer anderen Datei verstecken, und ein Server kann sich nicht einfach Google nennen.
 - **Text bleibt Text.** Namen von Programmen, Geräten und Servern werden nie als HTML gezeigt.
 - **Nur bekannte Dateien.** Die Installation vergleicht jede Bibliothek mit einer Prüfsumme. Die Windows-Datei entsteht auf GitHub aus diesem Quelltext.
-- **Absichtlich angegriffen.** Mehr als 440 automatische Tests laufen bei jeder Änderung, darunter gefälschte Namen, beschädigte Dateien und Unsinn für den Root-Teil.
+- **Absichtlich angegriffen.** Mehr als 500 automatische Tests laufen bei jeder Änderung, darunter gefälschte Namen, beschädigte Dateien und Unsinn für den Root-Teil.
 
 Einzelheiten und wie du ein Problem meldest: [SECURITY.md](SECURITY.md).
 
@@ -1046,6 +1091,6 @@ sysnet --speed-test                   # Speedtest im Terminal
 QT_QPA_PLATFORM=offscreen python assets/screenshot.py   # zeichnet alle Bilder neu
 ```
 
-Texte stehen in `sysnet/i18n.py`, der Root-Teil ist `sysnet/block.py`, der Virenschutz `shield.py`, `scan.py`, `engines.py` und `vault.py`, die Regeln `rules.py`, die Härtung `harden.py`, die Sicherheitsüberwachung `sysnet/persist.py`, `usb.py`, `eyes.py` und `logins.py`. Alle Bilder zeigen Beispieldaten.
+Texte stehen in `sysnet/i18n.py`, der Root-Teil ist `sysnet/block.py`, der Virenschutz `shield.py`, `scan.py`, `engines.py` und `vault.py`, die Sandbox `box.py` und `cell.py`, die Regeln `rules.py`, die Härtung `harden.py`, die Sicherheitsüberwachung `sysnet/persist.py`, `usb.py`, `eyes.py` und `logins.py`. Alle Bilder zeigen Beispieldaten.
 
 Mit Claude per Vibe-Coding geschrieben. Flaggen: [flag-icons](https://github.com/lipis/flag-icons) (MIT). Länder: [ip-location-db](https://github.com/sapics/ip-location-db) (CC0), Stand Juni 2026. Bekannte Schadsoftware: [signature-base](https://github.com/Neo23x0/signature-base) von Florian Roth (Detection Rule License 1.1), täglich geladen. SysNet steht unter der MIT-Lizenz.

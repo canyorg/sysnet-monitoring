@@ -8,7 +8,7 @@ import time
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QSplitter, QTableWidget, QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QScrollArea, QSplitter, QTableWidget, QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
 from . import app as A
 from . import block, engines, shield, vault
@@ -66,7 +66,8 @@ def describe(r: dict, boxing=False) -> str:
     text, color = state_of(r)
     out = [f"<p style='font-size:15px; font-weight:600; color:{A.TEXT.name()}'>{html.escape(r['name'])}</p>", f"<p style='color:{color.name()}'>{html.escape(text)}</p>"]
     if r["why"]:
-        out.append("<ul>" + "".join(f"<li>{html.escape(sign_text(*w))}</li>" for w in r["why"]) + "</ul>")
+        if other := [w for w in r["why"] if not (r.get("box") and w[0].startswith("x_"))]:      # those stand below, with everything else from the sandbox
+            out.append("<ul>" + "".join(f"<li>{html.escape(sign_text(*w))}</li>" for w in other) + "</ul>")
     elif r["state"] != shield.CHECKING:
         out.append(f"<p>{html.escape(T['p_nothing'])}</p>")
     if boxing:
@@ -522,7 +523,11 @@ class ProtectWindow(QDialog):
         self.resize(980, 760)
         self.tabs = QTabWidget()
         self.files, self.scans, self.vault, self.choice = self.pages = FilePage(panel), ScanPage(panel), VaultPage(panel), ChoicePage(panel)
-        for name, page in zip(T["p_tabs"].split("|"), self.pages):
+        scroll = QScrollArea()                                                      # the settings are longer than a small screen
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(self.choice)
+        for name, page in zip(T["p_tabs"].split("|"), (*self.pages[:3], scroll)):
             self.tabs.addTab(page, name)
         self.tabs.setCurrentIndex(tab)
         self.tabs.currentChanged.connect(self.refresh)
@@ -542,7 +547,7 @@ class ProtectWindow(QDialog):
         super().closeEvent(e)
 
     def refresh(self, *_):
-        page = self.tabs.currentWidget()
+        page = self.pages[self.tabs.currentIndex()]
         if page is not self.files or self.panel.shield.busy() or time.monotonic() - self._last > 3 or _:
             self._last = time.monotonic()
             page.refresh()

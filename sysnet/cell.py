@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import platform
+import posixpath
 import re
 import selectors
 import shutil
@@ -387,7 +388,7 @@ class Diary:
         if not m:
             return ""
         path = plain(m[2])
-        return os.path.normpath(os.path.join(plain(m[1] or DOWNLOADS), path))
+        return posixpath.normpath(posixpath.join(plain(m[1] or DOWNLOADS), path))
 
 
 # ------------------------------------------------- the outer room

@@ -48,6 +48,7 @@ jobs:
         run: |
           sudo /usr/bin/python3 -I sysnet/block.py install box
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          for p in /etc/apparmor.d/*bwrap*; do if [ -f "$p" ]; then sudo apparmor_parser -R "$p" || true; fi; done
       - run: pytest -q -s
         env: {SYSNET_BOX: "1"}
       - name: Proton's own program, as SysNet gets it
