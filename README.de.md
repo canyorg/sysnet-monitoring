@@ -549,6 +549,7 @@ Stimmt etwas nicht, bleibt die Datei im geschlossenen Ordner und du entscheidest
 - **Ein ruhiges Programm ist nicht bewiesen sauber.** Es kann länger als 45 Sekunden warten, die Beobachtung bemerken oder nur auf einem bestimmten Rechner arbeiten. Darum sagt SysNet hier nie „sauber“, nur „in dieser Zeit nichts Verdächtiges“.
 - **Programme mit Fenstern** zeigen nur ihre ersten Schritte, weil es keinen Bildschirm gibt.
 - **Was laufen kann:** 64-Bit-Programme für Linux, AppImages, Shell- und Python-Skripte, `.desktop`-Dateien und `.jar`-Dateien, wenn Java installiert ist. Windows-Programme (`.exe`), Pakete (`.rpm`, `.deb`) und Dokumente werden nicht ausgeführt.
+- **Wo es läuft:** auf Fedora ohne weitere Einstellung. Ubuntu lässt solche Räume seit 24.04 nur root bauen; dort sagt SysNet, dass das System es nicht erlaubt, und führt nichts aus.
 - **Unter Windows** kann SysNet die Datei in der **Windows-Sandbox** öffnen, einem Wegwerf-Windows ohne Netz. SysNet kann nicht hineinsehen; du siehst selbst zu. Nötig ist eine Pro-Ausgabe mit eingeschalteter Funktion, und dieser Teil wurde noch nicht auf einem echten Rechner erprobt.
 - **Wie es getestet wird:** Bei jeder Änderung laufen in der Sandbox Programme, die sich wie Reverse Shell, Hintertür, Erpressersoftware, Passwortdieb und Miner verhalten, und ein weiteres versucht auszubrechen. Das geschieht auf Ubuntu und auf einem echten Fedora mit SELinux ([Test](tests/test_box.py)).
 

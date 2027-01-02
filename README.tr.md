@@ -549,6 +549,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 - **Sakin bir program temiz olduğunu kanıtlamaz.** 45 saniyeden uzun bekleyebilir, izlendiğini fark edebilir ya da yalnızca belirli bir bilgisayarda çalışabilir. Bu yüzden SysNet hiçbir zaman "temiz" demez, "bu sürede şüpheli bir şey yapmadı" der.
 - **Pencereli programlarda** ekran olmadığı için yalnızca ilk adımlar görülür.
 - **Çalıştırılabilenler:** 64 bit Linux programları, AppImage dosyaları, kabuk ve Python betikleri, `.desktop` kısayolları ve Java kuruluysa `.jar` dosyaları. Windows programları (`.exe`), `.rpm` ve `.deb` paketleri ve belgeler çalıştırılmaz.
+- **Nerede çalışır?** Fedora'da ek ayar gerekmez. Ubuntu 24.04'ten beri böyle yalıtılmış ortamları yalnızca root'a açar; orada SysNet sistemin izin vermediğini söyler ve hiçbir şey çalıştırmaz.
 - **Windows'ta** SysNet dosyayı **Windows Sandbox** içinde açabilir: tek kullanımlık, ağı kapalı bir Windows. İçeriyi SysNet göremez, sen izlersin. Windows'un Pro sürümünü ve bu özelliğin açık olmasını gerektirir; bu bölüm henüz gerçek bir bilgisayarda denenmedi.
 - **Nasıl test ediliyor?** Her değişiklikte sandbox'ta reverse shell, arka kapı, fidye yazılımı, şifre hırsızı ve madenci gibi davranan programlar çalıştırılır; bir başka program da dışarı çıkmayı dener. Bu testler Ubuntu'da ve SELinux açık gerçek bir Fedora'da yapılır ([test](tests/test_box.py)).
 
@@ -575,7 +576,7 @@ Kurulu bir pakete ait kayıtlar için bildirim gelmez; ama dosya sonradan deği�
 | Şifre hırsızları | Kayıtlı tarayıcı şifrelerini, SSH anahtarlarını veya `/etc/shadow` dosyasını açması için bir neden olmayan program (Linux'ta, ayrıntılı görünüm açıkken) |
 | Bilgisayarın durumu | 5 dakika boyunca %90 işlemci kullanımı, her zamankinden çok daha fazla RAM kullanan program, dolmak üzere olan bellek, 90 °C ve üzeri sıcaklık |
 
-**Kendi terminalinde yazdığın komutlar yalnızca kaydedilir, uyarı gelmez.** Böylece nmap veya Metasploit ile rahatça çalışabilirsin. Onlar için de uyarı istersen **Kendi terminalimdeki komutlar için de uyar**'ı işaretle.
+**Kendi terminalinde yazdığın komutlar yalnızca kaydedilir, uyarı gelmez.** Böylece nmap veya Metasploit ile rahatça çalışabilirsin. Onlar için de uyarı istersen **Kendi terminalim için de uyar**'ı işaretle.
 
 <details><summary><b>Ne kadar güvenebilirim?</b></summary>
 

@@ -354,7 +354,7 @@ def backup_shots(w: A.Panel, end: str):
 
 def protection_shots(w: A.Panel, end: str):
     """Virus protection, own rules and hardening"""
-    from sysnet import harden, rules, shield
+    from sysnet import harden, rules
     from sysnet.alarmwindow import AlarmWindow
     from sysnet.protectwindow import ProtectWindow
     from sysnet.safetywindow import SafetyWindow
@@ -401,7 +401,8 @@ def protection_shots(w: A.Panel, end: str):
     x.choice.ticks["box"].blockSignals(True)
     x.choice.ticks["box"].setChecked(True)
     x.choice.refresh()
-    x.resize(1000, 860)
+    x.resize(1000, 900)
+    qt.processEvents()
     qt.processEvents()
     grab(x).save(str(OUT / f"protection-settings{end}.png"))
     x.close()
@@ -566,6 +567,11 @@ for lang in LANGUAGES:
         f.ensurePolished()
         qt.processEvents()
         f.past.fill()
+        end_of_wait = time.time() + 20
+        while f.past.busy and time.time() < end_of_wait:                            # it reads on a thread of its own
+            qt.processEvents()
+            time.sleep(0.01)
+        qt.processEvents()
         qt.processEvents()
         grab(f).save(str(OUT / f"{name}{end}.png"))
     f.past.stop()

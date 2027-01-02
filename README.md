@@ -549,6 +549,7 @@ If something looks wrong, the file stays in the closed folder and you decide. Fi
 - **A quiet program is not proven clean.** It can wait longer than 45 seconds, notice that it is watched, or work only on a certain computer. That is why SysNet never says "clean" here, only "nothing suspicious in this time".
 - **Programs with windows** show only their first steps, because there is no screen.
 - **What can be run:** 64-bit Linux programs, AppImages, shell and Python scripts, `.desktop` files, and `.jar` files if Java is installed. Windows programs (`.exe`), packages (`.rpm`, `.deb`) and documents are not run.
+- **Where it works:** Fedora, out of the box. Ubuntu reserves such rooms for root since 24.04, so there SysNet says that the system does not allow it, and runs nothing.
 - **On Windows** SysNet can open the file in **Windows Sandbox**, a throw-away Windows without a network. SysNet cannot look inside; you watch yourself. It needs a Pro edition with that feature switched on, and this part has not been tried on a real computer yet.
 - **How it is tested:** with every change, programs that behave like a reverse shell, a back door, ransomware, a password thief and a miner run in the sandbox, and another one tries to get out. This happens on Ubuntu and on a real Fedora with SELinux ([test](tests/test_box.py)).
 

@@ -371,6 +371,7 @@ class ChoicePage(Background):
         super().__init__()
         self.panel, options, self.works = panel, panel.shield.options, None
         box = QVBoxLayout(self)
+        box.setContentsMargins(9, 9, 18, 9)
         self.ticks = {}
 
         def tick(key):
@@ -526,6 +527,10 @@ class ProtectWindow(QDialog):
         scroll = QScrollArea()                                                      # the settings are longer than a small screen
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.choice.setObjectName("choice")
+        self.choice.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.choice.setStyleSheet("#choice { background: #161b26; }")
         scroll.setWidget(self.choice)
         for name, page in zip(T["p_tabs"].split("|"), (*self.pages[:3], scroll)):
             self.tabs.addTab(page, name)

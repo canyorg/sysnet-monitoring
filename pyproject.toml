@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sysnet-monitoring"
-version = "5.2.0"
+version = "5.3.0"
 description = "Network, security and system monitoring for one computer, in a small always-on-top panel"
 readme = "README.md"
 requires-python = ">=3.10"
