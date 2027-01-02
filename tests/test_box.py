@@ -27,8 +27,13 @@ def go(tmp_path, text, name="sample.sh", seconds=12, rights=0o755):
 
 
 @pytest.mark.skipif(not os.environ.get("SYSNET_BOX"), reason="only where a box is promised")
-def test_the_box_works_here():
-    assert works == ""
+def test_the_box_works_here(tmp_path):
+    if works:
+        f = tmp_path / "p.sh"
+        f.write_text("#!/bin/sh\necho works\n")
+        order = {"name": "p.sh", "command": ["/bin/sh", "{sample}"], "seconds": 5, "python": box.python(), "system": box.system(), "etc": []}
+        p = subprocess.run(box.outer(str(f), order), capture_output=True, text=True, timeout=60)
+        raise AssertionError(f"{works} {box.missing()} {box.fence()} {p.returncode} {p.stdout[:300]} {p.stderr[-500:]}")
 
 
 @real
