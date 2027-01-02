@@ -29,7 +29,7 @@ if sys.platform.startswith("linux") and os.environ.get("DISPLAY"):
 import psutil
 from PySide6.QtCore import (QLocale, QLockFile, QObject, QPoint, QPointF, QRect, QRectF,
                             QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl, Signal)
-from PySide6.QtGui import (QAction, QActionGroup, QColor, QDesktopServices, QFont, QFontMetrics, QGuiApplication, QIcon,
+from PySide6.QtGui import (QAction, QColor, QDesktopServices, QFont, QFontMetrics, QGuiApplication, QIcon,
                            QLinearGradient, QPainter, QPainterPath, QPen, QPixmap)
 from PySide6.QtNetwork import QNetworkInformation
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog,
