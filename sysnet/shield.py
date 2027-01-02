@@ -22,7 +22,7 @@ from pathlib import Path
 
 import psutil
 
-from . import engines, scan, vault
+from . import box, engines, scan, vault
 from .ioc import SAFE_PLACE
 from .probe import LINUX, WIN, clean
 from .scan import BAD, FINE, ODD
@@ -35,8 +35,8 @@ STATES = (CHECKING, ASKING, RELEASED, LOCKED, LEFT, GONE)
 ROWS, SEEN = 1500, 4000
 MANY = 5                                                                            # scanners at VirusTotal that settle it
 LARGE = 2_000_000_000                                                               # larger files are examined where they are
-OPTIONS = {"downloads": True, "active": True, "usb": True, "trap": True, "weekly": True, "respond": False, "ask": True, "programs": True, "documents": False, "days": 90}
-# ask: may VirusTotal get the fingerprint; programs, documents: may the file itself be uploaded when nobody knows it there?
+OPTIONS = {"downloads": True, "active": True, "usb": True, "trap": True, "weekly": True, "respond": False, "box": False, "ask": True, "programs": True, "documents": False, "days": 90}
+# box: are downloaded programs run in the box (box.py) before they are handed out? ask: may VirusTotal get the fingerprint; programs, documents: may the file itself be uploaded when nobody knows it there?
 
 
 @dataclass
@@ -46,10 +46,11 @@ class Result:
     report: scan.Report = field(default_factory=scan.Report)
     engine: str = ""                                                                # what the local scanner said: "", "clean", or the name
     opinion: engines.Opinion | None = None
+    box: box.Seen | None = None
 
     @property
     def reasons(self) -> list:
-        return [*self.why, *self.report.signs][:25]
+        return [*(self.box.reasons() if self.box else []), *self.why, *self.report.signs][:25]
 
 
 def decide(report: scan.Report, hits: list[engines.Hit], listed: str, opinion: engines.Opinion | None) -> tuple[str, list]:
@@ -82,6 +83,9 @@ class Cases(_JsonFile):
         super().__init__(Path(folder) / "protection.json", {})
         self._clock, self.lock, self._dirty = clock, threading.RLock(), False
         rows, allowed, seen = self.data.get("rows"), self.data.get("allowed"), self.data.get("seen")
+        for r in rows if isinstance(rows, list) else ():
+            if isinstance(r, dict) and "box" in r and not box.good(r["box"]):
+                del r["box"]
         self.rows: list[dict] = [r for r in rows if isinstance(r, dict) and self.good(r)] if isinstance(rows, list) else []
         self.allowed: dict[str, float] = {k: v for k, v in allowed.items() if is_number(v) and re.fullmatch(r"[0-9a-f]{64}", k)} if isinstance(allowed, dict) else {}
         self.seen: OrderedDict[str, list] = OrderedDict((k, v) for k, v in seen.items() if isinstance(v, list) and len(v) == 2 and all(map(is_number, v))) if isinstance(seen, dict) else OrderedDict()
@@ -202,14 +206,15 @@ def looks_active(path: str, name: str, mode: int) -> bool:
 
 
 class Shield:
-    def __init__(self, folder: Path, downloads: str, spots=(), engine=None, known=None, vt=None, clock=time.time, tell=None, analyse=scan.isolated):
+    def __init__(self, folder: Path, downloads: str, spots=(), engine=None, known=None, vt=None, clock=time.time, tell=None, analyse=scan.isolated, run=box.run):
         """spots: other folders where new programs are looked at. vt: gives a VirusTotal or None. tell(kind, row): news, from the thread that works."""
         self.folder, self.downloads, self.spots = Path(folder), os.path.realpath(downloads) if downloads else "", [s for s in spots if s]
         self.engine, self.known, self._vt = engine or engines.local(), known or engines.KnownBad(folder, clock=clock), vt or (lambda: None)
         self.cases, self.vault = Cases(folder, clock), vault.Vault(folder, clock)
         self.options = dict(OPTIONS)
         self.cancel, self.scan = threading.Event(), None
-        self._clock, self._tell, self._analyse = clock, tell or (lambda kind, row: None), analyse
+        self._clock, self._tell, self._analyse, self._run = clock, tell or (lambda kind, row: None), analyse, run
+        self.boxing: set[str] = set()                                               # rows whose file runs in the box because the user asked for it
         self._queue: deque[dict] = deque()
         self._known: dict[str, set] = {}                                            # folder -> (inode, name) that need no look
         self._names: dict[str, int] = {}                                            # downloads at the last look: name -> inode
@@ -619,7 +624,12 @@ class Shield:
                         r["step"] = what
                         self._tell("step", {})
                     result = self.examine(path, paths[path], known[path], worked, cancel, step)
-                if cancel and cancel.is_set() and result.opinion and result.opinion.error:
+                    if self.options["box"] and r["place"] and result.verdict != BAD and not (cancel and cancel.is_set()) and box.command(path, paths[path]):
+                        step("box")
+                        result.box = self._run(path, paths[path], cancel=cancel)
+                        if result.box.odd:
+                            result.verdict = ODD
+                if cancel and cancel.is_set() and (result.box or result.opinion and result.opinion.error):
                     self._queue.append(r)
                     continue
                 if r.get("state", CHECKING) == CHECKING:
@@ -636,7 +646,7 @@ class Shield:
             r = self.cases.add(r["home"], r["source"], "", r["size"])
         o = result.opinion
         self.cases.put(r, sha256=result.report.sha256, verdict=result.verdict, why=[[k, d] for k, d in result.reasons], form=result.report.form, engine=result.engine, step="",
-                       vt="" if not o else o.error if o.error else f"{o.bad}/{o.total}" if o.known else "unknown", sent=bool(o and o.sent))
+                       vt="" if not o else o.error if o.error else f"{o.bad}/{o.total}" if o.known else "unknown", sent=bool(o and o.sent), **({"box": result.box.as_dict()} if result.box else {}))
         if result.verdict == BAD:
             self.cases.count("bad")
             if r["place"] or self.options["respond"]:
@@ -650,6 +660,25 @@ class Shield:
         elif not self.release(r):
             self.cases.put(r, state=ASKING if r["state"] == CHECKING else r["state"], error="rights")
         self._tell(result.verdict, dict(r))
+
+    def try_in_box(self, id: str) -> bool:
+        """By hand, from a thread: runs the file of a row in the box. What it does there is noted in the row."""
+        r = self.cases.get(id)
+        path = r and (r["place"] or r["home"])
+        if not r or r["verdict"] == BAD or r["state"] == LOCKED or id in self.boxing or not os.path.isfile(path):
+            return False
+        self.boxing.add(id)
+        self._tell("step", {})
+        try:
+            seen = self._run(path, r["name"], cancel=self.cancel)
+            if not self.cancel.is_set():
+                old = [w for w in r["why"] if not w[0].startswith("x_")]
+                self.cases.put(r, box=seen.as_dict(), why=[*seen.reasons(), *old][:25], **({"verdict": ODD} if seen.odd else {}))
+                self.cases.save_if()
+        finally:
+            self.boxing.discard(id)
+            self._tell("step", {})
+        return True
 
     # -- scanning on purpose
 

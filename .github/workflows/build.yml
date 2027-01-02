@@ -44,7 +44,12 @@ jobs:
           sudo /usr/bin/python3 -I sysnet/block.py install backup
           sudo apt-get install -y openssh-server gnupg > /dev/null
           echo "::notice::$(restic version | cut -c1-40) / $(rclone version | head -1)"
+      - name: The box needs rooms of its own, which this system reserves for root
+        run: |
+          sudo /usr/bin/python3 -I sysnet/block.py install box
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: pytest -q -s
+        env: {SYSNET_BOX: "1"}
       - name: Proton's own program, as SysNet gets it
         run: python tests/proton.py
       - run: xvfb-run -a sysnet --smoke-test

@@ -1067,24 +1067,12 @@ def test_battery_that_cannot_be_right(tmp_path):
     assert "65" in lines[1][0] and T["b_measured"] in lines[1][0] and "33" in lines[2][0] and lines[1][1] == A.MAYBE
 
 
-def test_takes_over_what_ipwave_left(tmp_path, monkeypatch):
-    if A.sys.platform == "win32":
-        return
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
-    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "cfg"))
-    monkeypatch.setattr(A, "launch_command", lambda: ["/x/sysnet"])
-    for f, text in (("cfg/ipwave/ipwave.ini", "[General]\nlanguage=tr\n"), ("data/ipwave-data/history.json", "[]"),
-                    ("cfg/autostart/ipwave.desktop", "old")):
-        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / f).write_text(text)
-    for _ in range(2):
-        A.adopt_old_data(tmp_path / "data/sysnet-data")
-        assert "language=tr" in (tmp_path / "cfg/sysnet/sysnet.ini").read_text()
-        assert (tmp_path / "data/sysnet-data/history.json").exists() and not (tmp_path / "data/ipwave-data").exists()
-        assert "/x/sysnet" in (tmp_path / "cfg/autostart/sysnet.desktop").read_text() and not (tmp_path / "cfg/autostart/ipwave.desktop").exists()
-    (tmp_path / "data/ipwave-data").mkdir()                       # never over something new
-    A.adopt_old_data(tmp_path / "data/sysnet-data")
-    assert (tmp_path / "data/sysnet-data/history.json").exists()
+def settle(past):
+    end = time.time() + 20
+    while past.busy and time.time() < end:
+        qt.processEvents()
+        time.sleep(0.005)
+    assert not past.busy
 
 
 def test_history_top_beacons_and_json(tmp_path, monkeypatch):
@@ -1104,23 +1092,29 @@ def test_history_top_beacons_and_json(tmp_path, monkeypatch):
         f = w._flows_window
         assert f.tabs.count() == 5 and f.past.bar.isHidden()
         f.tabs.setCurrentIndex(1)
+        settle(f.past)
         assert not f.past.bar.isHidden() and f.past.table.rowCount() == 40
         f.past.period.setCurrentIndex(4)
+        settle(f.past)
         assert f.past.table.rowCount() == 41 and any(f.past.table.item(y, 0).text().startswith("< ") for y in range(41))
         f.tabs.setCurrentIndex(2)
+        settle(f.past)
         assert f.past.sites.item(0, 0).text() == "203.0.114.9" and f.past.sites.item(0, 1).text() == "39"
         assert f.past.ips.item(1, 0).text() in ("142.250.1.1", "9.9.9.9")
         f.tabs.setCurrentIndex(3)
+        settle(f.past)
         assert f.past.beacons.rowCount() == 1 and T["b_bad"] in f.past.beacons.item(0, 0).text()
         assert T["b_loose"] in f.past.why.text() and "60" in f.past.why.text()
         f.grab()
         f.past.show_history_of("google.com")
+        settle(f.past)
         assert f.tabs.currentIndex() == 1 and f.past.table.rowCount() == 1
         f.close()
     T.set("en")
     w.show_flows()
     past = w._flows_window.past
     w._flows_window.tabs.setCurrentIndex(1)
+    settle(past)
     path = tmp_path / "out.json"
     monkeypatch.setattr(A.QMessageBox, "exec", lambda self: None)
     import sysnet.pastview as P
@@ -1131,8 +1125,38 @@ def test_history_top_beacons_and_json(tmp_path, monkeypatch):
     assert data["regular_contacts"][0]["assessment"] == "suspicious" and data["regular_contacts"][0]["interval_seconds"] == 60
     monkeypatch.setattr(P.QMessageBox, "question", lambda *a: P.QMessageBox.StandardButton.Yes)
     past.clear()
+    settle(past)
     assert past.table.rowCount() == 0 and past.head.text() == T["past_empty"]
     w._flows_window.close()
+
+
+def test_a_long_history_does_not_stop_the_window(tmp_path, monkeypatch):
+    """Three months of connections take seconds to read: the window goes on, and only the last question is answered"""
+    w = make(tmp_path)
+    asked = []
+
+    def slow(by, since=0.0, text="", most=200):
+        asked.append((by, text))
+        time.sleep(0.4)
+        return [{"key": text or "a.com", "ip": "1.1.1.1", "site": "a.com", "count": 1, "down": 1, "up": 1, "first": 1, "last": 2, "apps": [], "ips": 1}]
+    monkeypatch.setattr(w.flow_log, "top", slow)
+    w.show_flows()
+    f = w._flows_window
+    begin = time.time()
+    f.tabs.setCurrentIndex(2)
+    assert time.time() - begin < 0.3 and f.past.busy
+    f.past.search.setText("b.org")
+    f.past.fill()
+    assert time.time() - begin < 0.35
+    while not f.past.top_head.text() and time.time() - begin < 5:
+        qt.processEvents()
+    assert f.past.top_head.text() == T["wait"]
+    settle(f.past)
+    assert f.past.sites.item(0, 0).text() == "b.org" and len(asked) == 4
+    f.tabs.setCurrentIndex(2)
+    f.past.fill()
+    f.close()                                                                    # while the answer is on its way
+    settle(f.past)
 
 
 def test_history_is_only_kept_if_wanted(tmp_path):

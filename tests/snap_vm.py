@@ -39,6 +39,17 @@ def state(m) -> str:
     return m.ssh("uname -r; systemctl is-system-running; systemctl --failed --no-legend --plain; getenforce; findmnt -rno SOURCE /; sudo grubby --default-kernel", check=False)
 
 
+def try_the_box(m):
+    """Programs that behave like malware run in the box of an ordinary Fedora, with SELinux and a user session"""
+    subprocess.run("tar cz sysnet/*.py sysnet/*.json sysnet/*.xz tests/test_box.py | ssh -q -i %s -p %s -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null anna@127.0.0.1 'mkdir -p ~/src && tar xz -C ~/src'" % (vm.KEY, vm.PORT), shell=True, check=True)
+    m.ssh(BLOCK + "install box", timeout=900)
+    m.ssh("sudo dnf -y install python3-pytest python3-psutil gcc", timeout=900)
+    said = m.ssh("cd ~/src && export SYSNET_BOX=1 && python3 -c 'from sysnet import box; print(\"limits\", box.fence()[:3])' && python3 -m pytest -q tests/test_box.py -k 'not window' 2>&1 | tail -40; true", timeout=900)
+    say("the box:", said, kind="notice" if " failed" not in said and " passed" in said else "error")
+    assert " passed" in said and " failed" not in said and " error" not in said and "systemd-run" in said
+    assert not m.ssh("sudo ausearch -m avc -ts recent 2>/dev/null | grep -E 'bwrap|strace' | head -5; true"), "SELinux has something against it"
+
+
 def main():
     subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", vm.KEY], check=True)
     disk = vm.fedora()
@@ -49,6 +60,7 @@ def main():
     m.wait_ssh()
     copy(m)
     say("before:", state(m))
+    try_the_box(m)
     m.ssh(BLOCK + "snap on")
     day = news(m)["rows"][0]
     say(news(m), m.ssh("sudo ls -la /boot/loader/entries; sudo cat /boot/loader/entries/*.conf; cat /proc/cmdline; systemctl list-timers sysnet-snapshot.timer --no-pager | head -2; true"))

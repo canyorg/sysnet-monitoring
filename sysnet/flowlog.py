@@ -195,6 +195,8 @@ class FlowLog:
                 if "not a database" in str(error) or "malformed" in str(error):      # damaged, for example by a crash: begin a new one
                     try:
                         os.replace(self.path, self.path.with_suffix(".broken"))
+                        for end in ("-wal", "-shm"):
+                            self.path.with_name(self.path.name + end).unlink(missing_ok=True)
                     except OSError:
                         pass
 
@@ -225,6 +227,8 @@ class FlowLog:
             try:
                 self.path.with_suffix(".broken").unlink(missing_ok=True)
                 self.path.unlink(missing_ok=True)
+                for end in ("-wal", "-shm"):
+                    self.path.with_name(self.path.name + end).unlink(missing_ok=True)
             except OSError:                            # Windows, while somebody reads it
                 try:
                     with self._open() as db:
@@ -237,8 +241,8 @@ class FlowLog:
     def _read(self, sql: str, values=()) -> list[tuple]:
         if not self.path.exists():
             return []
-        try:
-            with self._lock, self._open() as db:
+        try:                                           # without the lock: a long look back must not hold up the next look at the connections
+            with self._open() as db:
                 return db.execute(sql, values).fetchall()
         except (sqlite3.Error, OSError):
             return []
@@ -263,16 +267,16 @@ class FlowLog:
         where, values = self._where(since, text)
         names = (*COLUMNS, "site", "id")
         out = []
-        for row in self._read(f"SELECT {','.join(names)} FROM conn WHERE {where} ORDER BY start DESC, id DESC LIMIT ?",
+        for row in self._read(f"SELECT {','.join(names)} FROM conn WHERE {where} ORDER BY {'+' if since else ''}start DESC, id DESC LIMIT ?",
                               [*values, most or -1]):
             v = dict(zip(names, row))
-            out.append(Entry(**{**v, "beats": json.loads(v["beats"]), "sure": bool(v["sure"]), "guess": bool(v["guess"]),
+            out.append(Entry(**{**v, "beats": json.loads(v["beats"]) if v["beats"] and v["beats"] != "[]" else [], "sure": bool(v["sure"]), "guess": bool(v["guess"]),
                                 "brief": bool(v["brief"])}))
         return out
 
     def top(self, by: str, since=0.0, text="", most=200) -> list[dict]:
         """by: "site", "ip" or "app". Most connections first; the home network and the way to the VPN server do not count."""
-        key = {"site": "CASE WHEN site='' THEN ip ELSE site END", "ip": "ip", "app": "app"}[by]
+        key = {"site": "CASE WHEN site='' THEN ip ELSE site END", "ip": "+ip", "app": "app"}[by]
         where, values = self._where(since, text)
         names = ("key", "ip", "site", "count", "down", "up", "first", "last", "apps", "ips")
         rows = self._read(f"SELECT {key} AS k, max(ip), max(site), sum(n), sum(down), sum(up), min(start), max(stop), group_concat(DISTINCT app), "
@@ -289,6 +293,8 @@ class _Db:
     def __init__(self, path: Path):
         self.db = sqlite3.connect(path, timeout=5)
         try:
+            self.db.execute("PRAGMA journal_mode=WAL")           # reading and writing at the same time
+            self.db.execute("PRAGMA synchronous=NORMAL")
             self.db.execute(self.TABLE)
             for column in ("start", "stop", "ip"):
                 self.db.execute(f"CREATE INDEX IF NOT EXISTS by_{column} ON conn ({column})")

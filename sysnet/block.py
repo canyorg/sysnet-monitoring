@@ -254,24 +254,6 @@ def parse_target(text: str) -> tuple[str, str]:
     return "site", host
 
 
-def migrate():
-    """Takes over from the time when this program was called IPWave: same blocks, same switches, nothing old left."""
-    old = ROOT / "usr/local/libexec/ipwave-block"
-    if not old.exists():
-        return
-    folder = ROOT / "var/lib/ipwave"
-    blocks, options = active(read_blocks(folder / "blocks.json")), read_options(folder / "options.json")
-    if subprocess.run(["/usr/bin/python3", "-I", str(old), "reset"], capture_output=True).returncode:
-        subprocess.run(["/usr/bin/python3", "-I", str(old), "clear"], capture_output=True)      # before 2.0
-    if old.exists():
-        raise Failed("the old root part could not be removed")
-    if blocks:
-        change([], blocks)
-    options["apps"] = active(options["apps"])
-    if options["view"] is not None or options["kill"] or options["apps"]:
-        set_options(dict(NOTHING), options)
-
-
 OWNER = re.compile(r'\("(.{0,15})",pid=(\d+),fd=(\d+)\)', re.S)
 
 
@@ -1643,8 +1625,6 @@ def command(args: list[str]):
                 hard_on(group)
             except (Failed, OSError) as e:
                 print(e, file=sys.stderr)
-    elif args == ["migrate"]:
-        migrate()
     elif args == ["clear"]:
         change(old, [])
         set_apps([], {a["path"] for a in read_options()["apps"]})
@@ -2567,6 +2547,7 @@ def updater() -> str:
 
 # What SysNet can install from the system's own packages: {name: {package manager: packages}}, and what is started afterwards
 PACKAGES = {"clamav": {"dnf": ("clamav", "clamav-freshclam"), "apt-get": ("clamav", "clamav-freshclam")},
+            "box": {"dnf": ("bubblewrap", "strace", "iproute", "nftables"), "apt-get": ("bubblewrap", "strace", "iproute2", "nftables")},
             "backup": {"dnf": ("restic", "rclone", "gnupg2"), "apt-get": ("restic", "rclone", "gnupg")},
             "image": {"dnf": ("rear", "xorriso", "mtools", "dosfstools", "syslinux", "grub2-efi-x64-modules", "grub2-tools-extra", "cpio"), "apt-get": ("rear", "xorriso", "mtools", "dosfstools", "isolinux", "syslinux-common", "grub-efi-amd64-bin", "cpio")}}
 

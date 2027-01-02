@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, Qt
+from PySide6.QtCore import QObject, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton,
                                QSplitter, QTableWidget, QVBoxLayout, QWidget)
@@ -17,7 +18,8 @@ from .flowlog import Entry
 from .i18n import T
 from .qsafe import QMessageBox, plain, popup
 
-MOST = 1000                  # rows of the history on the screen
+MOST, SHOWN = 1000, 500      # rows of the history and of the regular contacts on the screen
+LOOK_BACK = 120_000          # connections that are searched for a rhythm
 PERIODS = (("last_hour", 3600), ("last_day", 86400), ("last_week", 7 * 86400), ("last_month", 30 * 86400), ("all_time", 0))
 LABEL = {"bad": A.WARN, "odd": A.MAYBE, "fine": A.GOOD}
 
@@ -72,11 +74,21 @@ class Strip(QWidget):
         p.drawText(box, Qt.AlignmentFlag.AlignRight, moment(last))
 
 
+class Mail(QObject):
+    """Carries what a thread has read to the window"""
+    ready = Signal(object)
+
+
 class PastView:
     def __init__(self, panel: A.Panel, window: A.FlowsWindow):
         self.panel, self.window, self.page, self.slow = panel, window, -1, False
         self.entries: list[Entry] = []
         self.found: list[beacon.Rhythm] = []
+        self.counted, self.busy, self.wanted = (0, 0, 0, 0), False, (-1, 0.0, "")
+        self.mail = Mail()
+        self.mail.ready.connect(self.arrived)
+        self.busy_sign = A.timer(window, 250, once=True)         # shorter waits need no word
+        self.busy_sign.timeout.connect(self.say_busy)
         self.bar = QWidget()
         self.period, self.search = QComboBox(), QLineEdit()
         for key, seconds in PERIODS:
@@ -190,10 +202,11 @@ class PastView:
     def stop(self):
         self._tick.stop()
         self._typing.stop()
+        self.busy_sign.stop()
 
     def refresh(self):
         """Only while nobody reads further down or has chosen a row"""
-        if self.slow:
+        if self.slow or self.busy:
             return
         table = (self.table, self.sites, self.beacons)[self.page]
         if table.verticalScrollBar().value() == 0 and not table.selectionModel().hasSelection():
@@ -207,17 +220,52 @@ class PastView:
         return self.search.text().strip()
 
     def fill(self):
+        """Reads on a thread of its own, because months of history take seconds. Meanwhile the window stays alive, and only the last question counts."""
         if self.page < 0:
             return
-        if self.panel.keep:
-            self.panel.flow_log.save()
+        self.wanted = (self.page, self.since(), self.text())
+        if self.busy:
+            return
+        self.busy, question = True, self.wanted
+        self.busy_sign.start()
         begin = time.monotonic()
-        QGuiApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            (self.fill_history, self.fill_top, self.fill_regular)[self.page]()
-        finally:
-            QGuiApplication.restoreOverrideCursor()
-        self.slow = time.monotonic() - begin > 0.4         # months of history: not again and again by itself
+
+        def run():
+            try:
+                if self.panel.keep:
+                    self.panel.flow_log.save()
+                page, since, text = question
+                answer = ((self.read_history, self.read_top, self.read_regular)[page](since, text), self.panel.flow_log.count(since, text))
+            except Exception as e:                     # the window must not wait for ever
+                print(f"SysNet: {type(e).__name__}: {e}")
+                answer = None
+            try:
+                self.mail.ready.emit((question, answer, time.monotonic() - begin))
+            except RuntimeError:                       # the window was closed meanwhile
+                pass
+        threading.Thread(target=run, daemon=True).start()
+
+    def arrived(self, result):
+        question, answer, took = result
+        self.busy, self.slow = False, took > 1         # months of history: not again and again by itself
+        self.busy_sign.stop()
+        if question[0] != self.wanted[0] or question[2] != self.wanted[2] or abs(question[1] - self.wanted[1]) > 60:
+            self.fill()                                # something else was asked meanwhile
+        elif answer and self.page == question[0]:
+            self.counted = answer[1]
+            (self.fill_history, self.fill_top, self.fill_regular)[self.page](answer[0])
+
+    def say_busy(self):
+        (self.head, self.top_head, self.beacon_head)[max(0, self.page)].setText(T["wait"])
+
+    def read_history(self, since: float, text: str) -> list[Entry]:
+        return self.panel.flow_log.entries(since, text, MOST)
+
+    def read_top(self, since: float, text: str) -> dict[str, list[dict]]:
+        return {by: self.panel.flow_log.top(by, since, text) for by in ("site", "ip")}
+
+    def read_regular(self, since: float, text: str) -> list[beacon.Rhythm]:
+        return self.analyse(self.panel.flow_log.entries(since, text, LOOK_BACK))
 
     def empty(self) -> str:
         return T["past_empty"] if self.panel.keep else T["traffic_off"]
@@ -232,7 +280,7 @@ class PastView:
         return self.panel.countries.name(self.panel.countries.code(ip), T.lang) or "—"
 
     def totals(self, more="") -> str:
-        n, down, up, first = self.panel.flow_log.count(self.since(), self.text())
+        n, down, up, first = self.counted
         return T["past_head"].format(n=f"{n:n}", down=net.human_size(down), up=net.human_size(up), day=moment(first)) + more if n else self.empty()
 
     def flags(self, table: QTableWidget, column: int, ips: list[str]):
@@ -241,9 +289,8 @@ class PastView:
             if not flag.isNull():
                 table.item(y, column).setIcon(QIcon(flag))
 
-    def fill_history(self):
-        log = self.panel.flow_log
-        self.entries = log.entries(self.since(), self.text(), MOST)
+    def fill_history(self, entries: list[Entry]):
+        self.entries = entries
         rows = []
         for e in self.entries:
             port = f"{e.port} · {e.proto}"
@@ -263,9 +310,9 @@ class PastView:
                 self.table.item(y, 3).setToolTip(T["way_bypass"])
         self.head.setText(self.totals("\n" + T["past_part"].format(n=MOST) if len(rows) == MOST else ""))
 
-    def fill_top(self):
+    def fill_top(self, found: dict[str, list[dict]]):
         for by, table in (("site", self.sites), ("ip", self.ips)):
-            rows = self.panel.flow_log.top(by, self.since(), self.text())
+            rows = found[by]
             header = table.horizontalHeader()
             column, way = header.sortIndicatorSection(), header.sortIndicatorOrder()
             table.setSortingEnabled(False)
@@ -295,16 +342,15 @@ class PastView:
     def analyse(self, entries: list[Entry]) -> list[beacon.Rhythm]:
         return judged(self.panel, entries)
 
-    def fill_regular(self):
-        self.found = self.analyse(self.panel.flow_log.entries(self.since(), self.text(), 0))
+    def fill_regular(self, found: list[beacon.Rhythm]):
+        self.found, every = found[:SHOWN], found
         rows = [["● " + T["b_" + r.verdict], self.app_word(r.entry), self.site_word(r.entry.site), r.entry.ip + (f"  +{len(r.ips) - 1}" if len(r.ips) > 1 else ""),
                  f"{r.port} · {r.proto}", span(r.interval), T.percent(round(100 * r.steady)), f"{len(r.times):n}", T["b_open" if r.open else "b_fresh"]] for r in self.found]
         A.HistoryWindow._rows(self.beacons, rows)
         for y, r in enumerate(self.found):
             self.beacons.item(y, 0).setForeground(LABEL[r.verdict])
-        bad = sum(r.verdict == beacon.BAD for r in self.found)
-        n = self.panel.flow_log.count(self.since(), self.text())[0]
-        self.beacon_head.setText(T["beacon_head"].format(n=len(rows), bad=bad) if rows else T["beacon_none"] if n else self.empty())
+        bad, n = sum(r.verdict == beacon.BAD for r in every), self.counted[0]
+        self.beacon_head.setText(T["beacon_head"].format(n=len(every), bad=bad) if rows else T["beacon_none"] if n else self.empty())
         self.show_rhythm()
 
     def show_rhythm(self):

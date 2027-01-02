@@ -197,12 +197,12 @@ class Keys:
             json.dump(data, f)
         os.replace(tmp, self.path)
 
-    def _ring(self, action: str, provider: str, text: str | None = None, app: str = "sysnet") -> str | None:
+    def _ring(self, action: str, provider: str, text: str | None = None) -> str | None:
         """None: no keyring here, or it did not answer"""
         if not self.tool:
             return None
         cmd = [self.tool, action] + (["--label", "SysNet API key"] if action == "store" else []) + \
-            ["application", app, "provider", provider]
+            ["application", "sysnet", "provider", provider]
         try:
             p = subprocess.run(cmd, input=text or "", capture_output=True, text=True, timeout=60)
         except (OSError, subprocess.SubprocessError):
@@ -210,13 +210,12 @@ class Keys:
         return p.stdout if p.returncode == 0 else None
 
     def get(self, provider: str) -> str:
-        return (self._ring("lookup", provider) or self._ring("lookup", provider, app="ipwave") or self._file().get(provider, "")).strip()
+        return (self._ring("lookup", provider) or self._file().get(provider, "")).strip()
 
     def set(self, provider: str, key: str):
         """An empty key removes the old one."""
         data, key = self._file(), key.strip()
         data.pop(provider, None)
-        self._ring("clear", provider, app="ipwave")          # from before the new name
         if not key:
             self._ring("clear", provider)
         elif self._ring("store", provider, key) is None or self._ring("lookup", provider) != key:

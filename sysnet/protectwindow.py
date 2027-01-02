@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import os
+import threading
 import time
 
 from PySide6.QtCore import Qt
@@ -11,6 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QHBox
 
 from . import app as A
 from . import block, engines, shield, vault
+from . import box as crate
 from .alarmwindow import when
 from .i18n import T, TEXTS
 from .machinepages import Background, heading
@@ -35,7 +37,7 @@ def state_of(r: dict) -> tuple[str, object]:
 
 
 def sign_text(key: str, detail: str) -> str:
-    name = T["s_" + key] if "s_" + key in TEXTS else key
+    name = T["s_" + key] if "s_" + key in TEXTS else T[key] if key.startswith("x_") and key in TEXTS else key
     return f"{name}: {detail}" if detail else name
 
 
@@ -44,7 +46,21 @@ def opinion(r: dict) -> str:
     return "" if not vt else T["vt_" + vt] if "vt_" + vt in TEXTS else vt
 
 
-def describe(r: dict) -> str:
+def tell_box(b: dict) -> str:
+    """What the program did in the box"""
+    if b["error"]:
+        return f"<p style='color:{YELLOW.name()}'>{html.escape(T['x_e_' + b['error']])}</p>"
+    rows = []
+    for key, detail in b["lines"]:
+        color = RED if key in crate.WORST and b["score"] >= crate.DOUBT else YELLOW if crate.POINTS.get(key, 0) >= 10 else A.TEXT
+        text = T["x_" + key] if "x_" + key in TEXTS else key
+        rows.append(f"<li><span style='color:{color.name()}'>{html.escape(text)}</span>{': ' + html.escape(detail) if detail else ''}</li>")
+    calm = "" if any(crate.POINTS.get(k, 0) >= 10 for k, _ in b["lines"]) else f"<p style='color:{GREY.name()}'>{html.escape(T['x_calm'])}</p>"
+    lasted = T["x_timed" if b["timed"] else "x_time"].format(n=f"{b['seconds']:.0f}" if b["seconds"] >= 1 else "<1")
+    return f"<p style='font-weight:600; color:{A.TEXT.name()}'>{html.escape(T['x_head'])}</p><p>{html.escape(lasted)}</p><ul>{''.join(rows)}</ul>{calm}"
+
+
+def describe(r: dict, boxing=False) -> str:
     def row(name, value):
         return f"<tr><td style='color:{GREY.name()}; padding-right:16px'>{html.escape(name)}</td><td>{html.escape(value)}</td></tr>" if value else ""
     text, color = state_of(r)
@@ -53,6 +69,10 @@ def describe(r: dict) -> str:
         out.append("<ul>" + "".join(f"<li>{html.escape(sign_text(*w))}</li>" for w in r["why"]) + "</ul>")
     elif r["state"] != shield.CHECKING:
         out.append(f"<p>{html.escape(T['p_nothing'])}</p>")
+    if boxing:
+        out.append(f"<p style='color:{YELLOW.name()}'>{html.escape(T['x_running'].format(n=crate.SECONDS))}</p>")
+    elif r.get("box"):
+        out.append(tell_box(r["box"]))
     engine = r.get("engine", "")
     out.append("<table cellspacing='3'>" + row(T["p_engine"], T["p_clean"] if engine == "clean" else engine or T["p_no_engine"]) + row("VirusTotal", opinion(r) + (f" · {T['p_sent']}" if r.get("sent") else "")) +
                row(T["p_kind"], r["form"]) + row(T["p_size"], amount(r["size"])) + row(T["p_place"], r["home"]) + row("SHA-256", r["sha256"]) + "</table>")
@@ -96,6 +116,8 @@ class FilePage(Background):
         self.text.setOpenLinks(False)
         self.give, self.lock, self.again = button(T["p_give"], self.do_give), button(T["p_lock"], self.do_lock), button(T["p_again"], self.do_again)
         self.web, self.folder = button(T["p_web"], self.open_web), button(T["p_folder"], self.open_folder)
+        self.box = button(T["x_try_win" if WIN else "x_try"], self.do_box)
+        self.box.setVisible(not WIN or bool(crate.windows_sandbox()))
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(self.table)
         split.addWidget(self.text)
@@ -110,7 +132,7 @@ class FilePage(Background):
         row.addStretch()
         box.addLayout(row)
         box.addWidget(split, 1)
-        for w in (self.give, self.lock, self.again, self.web):
+        for w in (self.give, self.lock, self.again, self.box, self.web):
             low.addWidget(w)
         low.addStretch()
         low.addWidget(self.folder)
@@ -126,7 +148,7 @@ class FilePage(Background):
         elif not on:
             text, color = T["p_head_off"], GREY
         elif p.scanner_busy:
-            text, color = T["p_installing"], YELLOW
+            text, color = p.scanner_note or T["p_installing"], YELLOW
         elif not ready:
             text, color = T["p_head_engine_win" if WIN else "p_head_engine_wait" if s.engine.tool else "p_head_engine"], YELLOW
         else:
@@ -136,7 +158,7 @@ class FilePage(Background):
         self.get.setVisible(not WIN and not s.engine.tool and not p.scanner_busy and block.supported())
         parts = [s.engine.name + (f" ({T['p_sigs'].format(when=when(s.engine.signatures()))})" if s.engine.signatures() else "") if ready else "", T["p_list"].format(n=len(s.known.names)) if s.known.names else "",
                  T["p_vt_on"] if p.vt_key else T["p_vt_off"], T["p_counts"].format(n=s.cases.counts.get("files", 0), bad=s.cases.counts.get("bad", 0))]
-        self.sub.setText("  ·  ".join(x for x in parts if x) + (f"\n{p.scanner_note}" if p.scanner_note else ""))
+        self.sub.setText("  ·  ".join(x for x in parts if x) + (f"\n{p.scanner_note}" if p.scanner_note and not p.scanner_busy else ""))
         view = self.view.currentIndex()
         found = [r for r in s.cases.listed() if view == 0 or (view == 1 and r["source"] == "download") or (view == 2 and r["verdict"] in (BAD, ODD))][:500]
         found.sort(key=lambda r: r["state"] not in shield.HELD_STATES)
@@ -159,7 +181,7 @@ class FilePage(Background):
     def explain(self):
         r = chosen(self.table, self.items)
         place = self.text.verticalScrollBar().value()
-        self.text.setHtml(describe(r) if r else "")
+        self.text.setHtml(describe(r, r["id"] in self.panel.shield.boxing) if r else "")
         self.text.verticalScrollBar().setValue(place)
         held = bool(r) and r["state"] in shield.HELD_STATES
         self.give.setEnabled(held)
@@ -167,6 +189,7 @@ class FilePage(Background):
         self.lock.setEnabled(bool(r) and r["state"] in (shield.ASKING, shield.RELEASED, shield.LEFT) and not (r["state"] != shield.ASKING and not os.path.isfile(r["home"])))
         self.again.setEnabled(bool(r) and r["state"] in (shield.ASKING, shield.RELEASED, shield.LEFT))
         self.web.setEnabled(bool(r) and bool(r["sha256"]))
+        self.box.setEnabled(bool(r) and r["verdict"] != BAD and r["state"] in (shield.ASKING, shield.RELEASED, shield.LEFT) and not self.panel.shield.boxing and os.path.isfile(r["place"] or r["home"]))
 
     def do_give(self):
         r = chosen(self.table, self.items)
@@ -194,6 +217,19 @@ class FilePage(Background):
             self.panel.shield.cases.put(row, state=shield.CHECKING, step="")
             self.panel.shield.queue(row)
         self.refresh()
+
+    def do_box(self):
+        r, guard = chosen(self.table, self.items), self.panel.shield
+        if not r:
+            return
+        if WIN:
+            if QMessageBox.question(self, "SysNet Monitoring", T["x_sandbox_ask"].format(name=r["name"])) == QMessageBox.StandardButton.Yes:
+                crate.open_sandbox(r["place"] or r["home"], r["name"], guard.folder)
+            return
+        if not guard.options["box"] and QMessageBox.question(self, "SysNet Monitoring", T["x_ask"].format(name=r["name"])) != QMessageBox.StandardButton.Yes:
+            return
+        self.box.setEnabled(False)
+        threading.Thread(target=guard.try_in_box, args=(r["id"],), daemon=True).start()
 
     def open_web(self):
         if r := chosen(self.table, self.items):
@@ -332,7 +368,7 @@ class ChoicePage(Background):
 
     def __init__(self, panel: A.Panel):
         super().__init__()
-        self.panel, options = panel, panel.shield.options
+        self.panel, options, self.works = panel, panel.shield.options, None
         box = QVBoxLayout(self)
         self.ticks = {}
 
@@ -349,6 +385,16 @@ class ChoicePage(Background):
         box.addWidget(heading("p_respond"))
         tick("respond")
         box.addSpacing(6)
+        if not WIN:
+            box.addWidget(heading("p_box"))
+            tick("box")
+            row = QHBoxLayout()
+            self.box_state, self.box_get = label(), button(T["p_box_get"], self.get_box)
+            self.box_get.hide()
+            row.addWidget(self.box_state, 1)
+            row.addWidget(self.box_get)
+            box.addLayout(row)
+            box.addSpacing(6)
         box.addWidget(heading("p_vt"))
         box.addWidget(label(T["p_vt_why"]))
         row = QHBoxLayout()
@@ -386,15 +432,49 @@ class ChoicePage(Background):
         n = len(self.panel.shield.cases.allowed)
         self.forget.setText(T["p_allowed"].format(n=n))
         self.forget.setEnabled(bool(n))
+        if not WIN:
+            self.name_box()
+
+    def name_box(self):
+        """Can programs be run in the box here?"""
+        need, on = crate.missing(), self.panel.shield.options["box"]
+        if self.panel.scanner_busy:
+            state = T["bk_installing"]
+        elif need:
+            state, self.works = T["x_e_tools"], None
+        elif self.works is None:
+            state = T["wait"] if on else ""
+            if on:
+                self.ask(lambda: ("box", crate.able()))
+        else:
+            state = T["x_e_" + self.works] if self.works else T["p_box_ready"]
+        self.box_state.setText(state)
+        self.box_state.setVisible(bool(state))
+        self.box_state.setStyleSheet(f"color: {(YELLOW if need or self.works else GREEN).name()};")
+        self.box_get.setVisible(bool(need) and not self.panel.scanner_busy and block.supported())
+
+    def get_box(self):
+        panel = self.panel
+        panel.scanner_busy, panel.scanner_note = True, T["bk_installing"]
+
+        def work():
+            done = block.ask_root("install", "box", timeout=3600)
+            try:
+                panel.tools_done.emit(*done)
+            except RuntimeError:
+                pass
+        threading.Thread(target=work, daemon=True).start()
+        self.refresh()
 
     def set(self, key, value):
-        ask = {"respond": "p_respond_ask", "documents": "p_documents_ask"}.get(key)
+        ask = {"respond": "p_respond_ask", "documents": "p_documents_ask", "box": "p_box_ask"}.get(key)
         if ask and value and QMessageBox.question(self, "SysNet Monitoring", T[ask]) != QMessageBox.StandardButton.Yes:
             self.ticks[key].blockSignals(True)
             self.ticks[key].setChecked(False)
             self.ticks[key].blockSignals(False)
             return
         self.panel.set_protection(key, value)
+        self.refresh()
 
     def set_key(self):
         key = self.key.text().strip()
@@ -413,6 +493,10 @@ class ChoicePage(Background):
         self.ask(work)
 
     def show_result(self, result):
+        if result and result[0] == "box":
+            self.works = result[1]
+            self.name_box()
+            return
         if not result:
             self.said.setText(T["vt_offline"])
             return

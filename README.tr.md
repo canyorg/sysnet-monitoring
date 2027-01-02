@@ -92,8 +92,6 @@ bash install.sh
 | Windows'ta güncellemek | SysNet'i kapat, dosyayı yenisiyle değiştir |
 | Linux'ta kaldırmak | `bash install.sh --uninstall`; bloklar, sınırlar ve servisler de geri alınır |
 
-Eski adı olan IPWave'den mi geliyorsun? Ayarların, geçmişin ve blokların kendiliğinden taşınır.
-
 ## İlk beş dakika
 
 1. **Bir kez VPN kapalıyken aç.** SysNet böylece kendi sağlayıcını öğrenir ve DNS sızıntısını sonra tanıyabilir.

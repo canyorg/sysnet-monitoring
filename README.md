@@ -92,8 +92,6 @@ bash install.sh
 | Update on Windows | Quit SysNet and replace the file with the new one |
 | Remove it on Linux | `bash install.sh --uninstall` also undoes blocks, limits and services |
 
-Coming from IPWave, the old name? Settings, history and blocks move over by themselves.
-
 ## The first five minutes
 
 1. **Open it once with the VPN off.** SysNet then knows your own provider and can recognise a DNS leak later.

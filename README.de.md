@@ -92,8 +92,6 @@ bash install.sh
 | Unter Windows aktualisieren | SysNet beenden und die Datei durch die neue ersetzen |
 | Unter Linux entfernen | `bash install.sh --uninstall` macht auch Sperren, Grenzen und Dienste rückgängig |
 
-Du kommst von IPWave, dem alten Namen? Einstellungen, Verlauf und Sperren ziehen von selbst um.
-
 ## Die ersten fünf Minuten
 
 1. **Öffne es einmal bei ausgeschaltetem VPN.** Dann kennt SysNet deinen eigenen Anbieter und erkennt später ein DNS-Leck.

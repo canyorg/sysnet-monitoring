@@ -3942,17 +3942,31 @@ class HistoryWindow(QDialog):
         return t
 
     @staticmethod
-    def _rows(table: QTableWidget, rows: list[list[str]]):
-        """Column widths are measured once at the end and not again for every cell."""
+    def still(table: QTableWidget):
+        """Column widths are measured once, when everything is in. Otherwise every single flag and colour measures all rows again, and a thousand of them stop the window for a minute."""
+        if table.property("still"):
+            return
         head = table.horizontalHeader()
         modes = [head.sectionResizeMode(x) for x in range(table.columnCount())]
+
+        def done():
+            for x, mode in enumerate(modes):
+                head.setSectionResizeMode(x, mode)
+            table.setUpdatesEnabled(True)
+            table.setProperty("still", False)
+
+        table.setProperty("still", True)
+        table.setUpdatesEnabled(False)
         head.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
+        QTimer.singleShot(0, table, done)
+
+    @staticmethod
+    def _rows(table: QTableWidget, rows: list[list[str]]):
+        HistoryWindow.still(table)
         table.setRowCount(len(rows))
         for y, row in enumerate(rows):
             for x, text in enumerate(row):
                 table.setItem(y, x, QTableWidgetItem(text))
-        for x, mode in enumerate(modes):
-            head.setSectionResizeMode(x, mode)
 
     def fill(self):
         def when(e):
@@ -4075,29 +4089,6 @@ def speed_test_in_terminal() -> int:
     return 0
 
 
-def adopt_old_data(folder: Path):
-    """Up to 2.3 this program was called IPWave. Settings, history and autostart move over once."""
-    new = Path(QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "sysnet", "sysnet").fileName())
-    old = Path(QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "ipwave", "ipwave").fileName())
-    for before, after in ((old, new), (folder.with_name("ipwave-data"), folder)):
-        try:
-            if before.exists() and not after.exists():
-                after.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(before), str(after))
-        except OSError as e:
-            print(f"SysNet could not take over {before}: {e}", file=sys.stderr)
-    if sys.platform == "win32":
-        reg = QSettings(Autostart.KEY, QSettings.Format.NativeFormat)
-        had = reg.contains("IPWave")
-        reg.remove("IPWave")
-    else:
-        file = Autostart._file().with_name("ipwave.desktop")
-        had = file.exists()
-        file.unlink(missing_ok=True)
-    if had:
-        Autostart.set(True)
-
-
 def private(path: Path, mode=0o700):
     """For this user only: the folder tells which sites and programs somebody uses."""
     try:
@@ -4140,7 +4131,6 @@ def main() -> int:
     app.setQuitOnLastWindowClosed(False)
     folder = Path(QStandardPaths.writableLocation(
         QStandardPaths.StandardLocation.GenericDataLocation)) / "sysnet-data"
-    adopt_old_data(folder)
     private(folder)
     record_errors(folder / "errors.log")
     lock = QLockFile(str(folder / "running.lock"))        # not in the common /tmp, where anybody could put one in the way

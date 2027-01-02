@@ -2,7 +2,7 @@ name: image
 on:
   push:
     branches: [main]
-    paths: [sysnet/block.py, tests/image_vm.py, tests/snap_vm.py, .github/workflows/image.yml]
+    paths: [sysnet/block.py, sysnet/box.py, sysnet/cell.py, tests/test_box.py, tests/image_vm.py, tests/snap_vm.py, .github/workflows/image.yml]
   workflow_dispatch:
 
 permissions:

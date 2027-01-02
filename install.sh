@@ -41,17 +41,7 @@ if [[ $missing == 1 ]]; then
   fi
 fi
 
-# Up to version 2.3 this program was called IPWave. Its blocks and settings move over.
-if [[ -e /usr/local/libexec/ipwave-block ]]; then
-  echo "Moving the root part of IPWave over to its new name (needs your password)."
-  sudo /usr/bin/python3 -I sysnet/block.py migrate || {
-    echo "Nothing was changed; IPWave still works. Run this again when you have the password." >&2
-    exit 1
-  }
-fi
-
 # Close a running copy, otherwise the new one cannot start.
-pkill -u "$(id -u)" -f "$data/ipwave/bin/" 2>/dev/null || true
 pkill -u "$(id -u)" -f "$app/bin/" 2>/dev/null || true
 # The old version stays until the new one has started once.
 rm -rf "$app.old"
@@ -99,6 +89,4 @@ fi
 trap - ERR
 if command -v update-desktop-database >/dev/null; then update-desktop-database -q "$(dirname "$desktop")" || true; fi
 rm -rf "$app.old"
-rm -rf "$data/ipwave"
-rm -f "$HOME/.local/bin/ipwave" "$data/applications/ipwave.desktop" "$data/icons/hicolor/256x256/apps/ipwave.png"
 echo "Done. Open SysNet Monitoring from the app menu, or run: $bin"
